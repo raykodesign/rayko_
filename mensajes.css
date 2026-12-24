@@ -75,3 +75,5 @@
 @keyframes globito-lado { 50% { transform: translateX(9px); } }
 @keyframes globito-sube { 50% { transform: translateY(8px); } }
 @keyframes globito-punto { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+.en-xat .bz { top: 70px; max-height: calc(100dvh - 86px); }

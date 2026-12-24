@@ -178,3 +178,11 @@ html:not(.cargada) .perfil > *, html:not(.cargada) .regla { opacity: 0; transfor
 }
 
 @media (max-width: 385px) { .estado { font-size: .8rem; white-space: nowrap; } .visitas { margin-left: 6px; } .ingresar { margin-left: 6px; } .ingresar-cara { padding-left: 14px; gap: 8px; } }
+
+/* Dentro de xat.me: 70 px libres para el menú de xat */
+.en-xat .perfil, .en-xat .muro { top: 70px; }
+.en-xat .candado.suelto { top: 86px; }
+@media (max-width: 800px), (orientation: portrait) {
+  .en-xat .perfil { top: 0; padding-top: 84px; }
+  .en-xat .muro { top: var(--techo, 370px); }
+}

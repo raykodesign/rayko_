@@ -1,6 +1,8 @@
 /* Los diseños, precios y contacto se editan en datos.js */
 const $ = (id) => document.getElementById(id);
 const xats = (d) => !d.precio ? "" : `${d.precio} xats${d.mensual ? " al mes" : ""}`;
+/* Precio con la moneda de xat delante */
+const precio = (d) => !d.precio ? [] : [Object.assign(document.createElement("img"), { className: "moneda", src: "img/xats.svg", alt: "" }), xats(d)];
 const esVideo = (a) => /\.(webm|mp4)$/i.test(a);
 const crear = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 const icono = (n) => { const t = document.createElement("template"); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`; return t.content.firstChild; };
@@ -14,14 +16,14 @@ const CATEGORIAS = [
   { id: "banners", nombre: "Banners", forma: 3.8, ancho: 700, texto: "Banner con tu nombre y tu estilo.", pide: "un banner", lista: [...DATOS.bannerGif, ...DATOS.bannerStatic] },
   { id: "fondos", nombre: "Fondos", forma: 1365 / 700, ancho: 740, texto: "Fondo y box a juego para tu sala.", pide: "un fondo de sala", lista: DATOS.fondos },
   { id: "reproductores", nombre: "Reproductores", forma: 3 / 2, ancho: 600, texto: "Dale play y pruébalo aquí mismo.", pide: "un reproductor", lista: DATOS.reproductores },
-  { id: "radio", nombre: "Radio y TV", forma: 1.9, ancho: 520, texto: "Con SonicPanel y soporte 24/7.", pide: "el plan", planes: true, lista: DATOS.planes.filter((d) => d.kbps) },
+  { id: "radio", nombre: "Radio / Streaming / Página Web", forma: 1.9, ancho: 520, texto: "Con SonicPanel y soporte 24/7.", pide: "el plan", planes: true, lista: DATOS.planes.filter((d) => d.kbps) },
 ];
-/* Dentro de "Radio y TV": primero los 4 planes de radio y debajo 3 opciones */
+/* Dentro de Radio / Streaming / Página Web: primero los 4 planes de radio y debajo 3 opciones */
 const RADIO = CATEGORIAS[CATEGORIAS.length - 1];
 const OPCIONES = [
   { boton: "Radio HD", c: RADIO },
   { boton: "TV Streaming", c: { ...RADIO, id: "tv", nombre: "TV Streaming", planes: false, lista: DATOS.planes.filter((d) => d.incluye) } },
-  { boton: "Página web (pronto)", c: { ...RADIO, id: "web", nombre: "Página web", planes: false, texto: "Muy pronto podrás pedir aquí tu página web.", lista: [{ nombre: "Página web", pronto: true }] } },
+  { boton: "Página web", c: { ...RADIO, id: "web", nombre: "Página web", planes: false, ancho: 640, texto: "Tu página web alojada en nuestro propio servidor.", pide: "una página web", lista: DATOS.paginasWeb } },
 ];
 const TODAS = [...CATEGORIAS, ...OPCIONES.slice(1).map((o) => o.c)];
 const enMenu = (c) => (CATEGORIAS.includes(c) ? c : RADIO);
@@ -52,14 +54,13 @@ function crearTarjeta(d, i) {
     medio.append(marco);
     new ResizeObserver(() => { marco.style.transform = `scale(${medio.clientWidth / 598})`; }).observe(medio);
   }
-  if (d.pronto) medio.append(crear("div", { className: "pronto" }, crear("b", { textContent: "PRONTO" })));
-  const quiero = crear("button", { className: "pedir", textContent: d.foto ? "Elegir plan" : "Quiero uno así" });
+  const quiero = crear("button", { className: "pedir vivo" }, crear("span", {}, d.foto ? "Elegir plan" : d.visitar ? "Quiero una así" : "Quiero uno así", icono("der")));
   quiero.addEventListener("click", () => pedir(d));
   t.append(medio, crear("div", { className: "cuerpo" },
-    crear("div", { className: "cabeza" }, crear("h2", { textContent: d.nombre }), crear("span", { textContent: cat.planes ? `Plan ${i + 1}` : cat.lista.length > 1 ? `${i + 1} / ${cat.lista.length}` : "" })),
+    crear("div", { className: "cabeza" }, crear("h2", { textContent: d.nombre }), crear("span", { textContent: cat.planes ? `Plan ${i + 1}` : cat.lista.length > 1 ? `${i + 1}/${cat.lista.length}` : "" })),
     d.incluye ? crear("ul", { className: "incluye" }, ...d.incluye.map((x) => crear("li", { textContent: x })))
       : crear("p", { textContent: d.kbps ? `${d.kbps} kbps y AutoDJ de ${d.autodj}. ${cat.texto}` : cat.texto }),
-    crear("div", { className: "pie" }, crear("b", { textContent: xats(d) }), ...(d.pronto ? [] : [quiero]))));
+    crear("div", { className: "pie" }, crear("b", {}, ...precio(d)), ...(d.visitar ? [crear("a", { className: "visitar", href: d.visitar, target: "_blank", rel: "noopener", textContent: "Visitar" })] : []), quiero)));
   t.addEventListener("click", () => { if (i !== actual) ir(i); });
   return t;
 }
@@ -141,10 +142,13 @@ function animar() {
 function medir() {
   const alto = $("escena").clientHeight;
   const cuerpo = Math.max(100, ...tarjetas.map((t) => t.querySelector(".cuerpo").offsetHeight));
-  anchoTarjeta = Math.max(230, Math.min(cat.ancho, innerWidth * (innerWidth <= 760 ? 0.88 : 0.5), (alto - cuerpo - 36) * cat.forma));
-  if (enFila()) anchoTarjeta = Math.min(330, (innerWidth - 200) / cat.lista.length - 16, (alto - cuerpo - 36) * cat.forma);
+  const libre = Math.max(84, alto - cuerpo - 24); // alto que queda para la foto
+  const tope = enFila() ? Math.min(330, (innerWidth - 200) / cat.lista.length - 16) : Math.min(cat.ancho, innerWidth * (innerWidth <= 760 ? 0.88 : 0.5));
+  // En pantallas bajas la tarjeta no se angosta de más: se recorta la foto
+  anchoTarjeta = Math.min(tope, Math.max(enFila() ? 270 : 384, libre * cat.forma));
+  const forma = Math.max(cat.forma, anchoTarjeta / libre);
   $("aro").style.setProperty("--ancho", `${anchoTarjeta}px`);
-  $("aro").style.setProperty("--forma", cat.forma);
+  $("aro").style.setProperty("--forma", forma);
 }
 
 function iluminar(src) {
@@ -197,6 +201,7 @@ function abrirCategoria(c, i = 0, guardar = true) {
   });
   $("opciones").hidden = enMenu(c) !== RADIO;
   [...$("opciones").children].forEach((b, k) => b.setAttribute("aria-pressed", OPCIONES[k].c === c));
+  ambiente(c);
   $("aro").classList.toggle("fila", enFila());
   medir();
   medir(); // el alto del texto cambia con el ancho
@@ -335,7 +340,7 @@ function abrirMosaico(titulo, items, vacio) {
   $("mosaicoLista").replaceChildren(...items.map(({ c, d, i }) => {
     const src = imagen(d);
     const b = crear("button", {}, src ? crear("img", { src, alt: "", loading: "lazy" }) : crear("span", { className: "kbps", textContent: "♪" }),
-      crear("div", {}, crear("b", { textContent: d.nombre }), crear("span", { textContent: xats(d) })));
+      crear("div", {}, crear("b", { textContent: d.nombre }), crear("span", {}, ...precio(d))));
     b.addEventListener("click", () => { $("mosaico").close(); abrirCategoria(c, i); });
     return b;
   }));
@@ -357,30 +362,30 @@ $("compartir").addEventListener("click", async () => {
   if (navigator.share && matchMedia("(pointer: coarse)").matches) {
     return navigator.share({ title: `${pieza().nombre}, Rayko Design`, url: location.href }).catch(() => {});
   }
-  try { await navigator.clipboard.writeText(location.href); avisar("Enlace de este diseño copiado"); }
-  catch { avisar("No se pudo copiar. Usa la dirección del navegador."); }
+  avisar(await copiarTexto(location.href) ? "Enlace de este diseño copiado" : "No se pudo copiar el enlace");
 });
 
-/* ---------- Pedido ---------- */
+/* ---------- Pedido ----------
+   El cliente escribe /f106080 en el chat de xat, agrega a Rayko y le escribe.
+   Si prefiere, deja el pedido en el buzón con el diseño ya anotado. */
+let pedido = "";
 function pedir(d) {
-  const que = d.pronto ? "saber cuándo estará lista la página web" : d.incluye ? `el plan de ${d.nombre}` : d.kbps ? `${cat.pide} ${d.nombre}, ${d.kbps} kbps` : `${cat.pide} como el de ${d.nombre}`;
-  $("mensaje").value = `Hola Rayko, quiero ${que}${xats(d) && ` (${xats(d)})`}.\nMi nombre en xat: \nMi ID: \nMi idea: `;
-  $("pedidoAviso").textContent = "";
+  const que = d.visitar ? `una página web como la de ${d.nombre}` : d.incluye ? `el plan de ${d.nombre}` : d.kbps ? `${cat.pide} ${d.nombre}, ${d.kbps} kbps` : `${cat.pide} como el de ${d.nombre}`;
+  pedido = `Hola Rayko, quiero ${que}${xats(d) && ` (${xats(d)})`}.\nMi idea: `;
+  const img = imagen(d);
+  $("pedidoFoto").hidden = !img;
+  if (img) $("pedidoFoto").src = img;
+  $("pedidoQue").textContent = que[0].toUpperCase() + que.slice(1);
+  $("pedidoPrecio").replaceChildren(...precio(d));
   $("pedido").showModal();
 }
 $("pedirBarra").addEventListener("click", () => pedir(pieza()));
-$("copiar").addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText($("mensaje").value);
-    $("pedidoAviso").textContent = "Mensaje copiado. Pégalo en el chat de xat.";
-  } catch {
-    $("mensaje").select();
-    $("pedidoAviso").textContent = "No se pudo copiar. El texto está seleccionado: cópialo tú.";
-  }
-});
+$("codigo").value = `/f${DATOS.contacto.xatId}`;
+$("codigo").addEventListener("click", () => $("codigo").select());
+$("aBuzon").addEventListener("click", () => { $("pedido").close(); abrirBuzon(pedido); });
 $("abrirXat").href = DATOS.contacto.sala;
-$("abrirXat").textContent = DATOS.contacto.sala.replace("https://", "");
-$("aQuien").textContent = `${DATOS.contacto.nombre} (${DATOS.contacto.xatId})`;
+$("abrirXat").textContent = `Ir a ${DATOS.contacto.sala.replace("https://", "")}`;
+$("aQuien").textContent = DATOS.contacto.nombre;
 for (const d of document.querySelectorAll("dialog")) {
   d.addEventListener("click", (e) => { if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); });
 }

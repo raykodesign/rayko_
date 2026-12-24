@@ -100,6 +100,11 @@ const DATOS = {
     { nombre: "XatFlow", precio: 2500, imagen: "poster/xatflow.webp", enlace: "https://xatradio.com/player/yxvrgvvfesb.html" },
   ],
 
+  // Páginas web hechas por ti. "visitar" es el enlace del botón Visitar
+  paginasWeb: [
+    { nombre: "RecStreamLive", precio: 0, archivo: "video/recstreamlive.webm", visitar: "https://www.recstreamlive.com" },
+  ],
+
   planes: [
     { nombre: "Básico FM", foto: "img/plan-basico.webp", kbps: 96, autodj: "2 GB", precio: 1000 },
     { nombre: "Radio FM", foto: "img/plan-fm.webp", kbps: 128, autodj: "3 GB", precio: 1500 },

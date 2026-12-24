@@ -11,8 +11,9 @@
 <link rel="icon" href="img/perfil.webp">
 <link rel="preload" as="image" href="img/sala.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="ambiente.css">
 <link rel="stylesheet" href="carga.css">
 <link rel="stylesheet" href="mensajes.css">
 <link rel="stylesheet" href="cursor.css">
@@ -33,7 +34,7 @@
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
 </svg>
 
-<div class="sala" aria-hidden="true"><div class="sala-foto"></div><div class="sala-luz" id="luz"></div></div>
+<div class="sala" aria-hidden="true"><div class="sala-foto"></div><div class="sala-luz" id="luz"></div><div class="ambiente" id="ambiente"></div></div>
 
 <h1 class="oculto">Rayko Design: diseños para xat</h1>
 
@@ -83,17 +84,20 @@
 
 <dialog id="pedido" class="cristal" aria-labelledby="pedidoTitulo">
   <h2 id="pedidoTitulo">Haz tu pedido</h2>
-  <p>Copia este mensaje, complétalo y envíamelo por xat a <b id="aQuien"></b>.</p>
+  <div class="pedido-que"><img id="pedidoFoto" alt=""><div><span id="pedidoQue"></span><b id="pedidoPrecio"></b></div></div>
+  <ol class="pasos">
+    <li><label for="codigo">En xat, escribe esto donde escribes tus mensajes:</label><input id="codigo" readonly></li>
+    <li>Agrega a <b id="aQuien"></b> y déjame un mensaje con tu idea.</li>
+  </ol>
+  <p>Te contestaremos lo más pronto posible.</p>
   <a class="estado" data-estado target="_blank" rel="noopener"><i></i><span data-estado-texto>Desconectado de xat</span></a>
-  <label for="mensaje">Tu mensaje</label>
-  <textarea id="mensaje" rows="5"></textarea>
-  <div class="acciones"><button class="pedir" id="copiar">Copiar mensaje</button><a class="ir-xat" id="abrirXat" target="_blank" rel="noopener"></a></div>
-  <p id="pedidoAviso" role="status"></p>
+  <div class="acciones"><a class="ir-xat" id="abrirXat" target="_blank" rel="noopener"></a><button class="otro" id="aBuzon">Dejar mensaje aquí</button></div>
   <button class="ico cerrar" data-cerrar aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
 </dialog>
 
 <script src="proteccion.js"></script>
 <script src="radio.js"></script>
+<script src="ambiente.js"></script>
 <script src="galeria.js"></script>
 <script src="estado.js"></script>
 <script src="visitas.js"></script>

@@ -7,6 +7,16 @@
   const el = (tag, props = {}, ...hijos) => { const n = Object.assign(document.createElement(tag), props); n.append(...hijos); return n; };
   const leer = (k, si) => { try { return JSON.parse(localStorage.getItem(k)) ?? si; } catch { return si; } };
   const guardar = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+  /* xat.me muestra la página en un marco que no deja enviar formularios.
+     Por eso el botón y la tecla Enter llaman directo a la función. */
+  function alEnviar(f, hacer) {
+    const b = f.querySelector("button:not([type])") || f.querySelector("button");
+    b.type = "button";
+    const va = () => { if (!b.disabled && f.reportValidity()) hacer(); };
+    b.addEventListener("click", va);
+    f.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.matches("input")) { e.preventDefault(); va(); } });
+    f.addEventListener("submit", (e) => e.preventDefault());
+  }
   const fecha = (s) => new Date(s * 1000).toLocaleString("es", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   async function llamar(accion, datos = {}) {
@@ -38,7 +48,7 @@
       el("small", { textContent: `${t.mio ? "Rayko" : yo ? "Cliente" : "Tú"}, ${fecha(t.fecha)}` }))));
   const nota = () => {
     const b = el("button", { type: "button", className: "bz-copia", textContent: `Copiar ${NOTA}` });
-    b.onclick = async () => { try { await navigator.clipboard.writeText(NOTA); b.textContent = "Copiado"; } catch { b.textContent = NOTA; } };
+    b.onclick = async () => { b.textContent = await copiarTexto(NOTA) ? "Copiado" : NOTA; };
     return el("div", { className: "bz-nota" }, el("p", {}, "Agrégame mandando por chat ", el("b", { textContent: NOTA }), ". Espero poder escribirnos y hacer tu diseño a tu gusto."), b);
   };
 
@@ -69,8 +79,7 @@
     };
     const f = el("form", {}, el("label", { htmlFor: "bzQuien", textContent: "Tu nombre o ID de xat" }), q, eres,
       el("label", { htmlFor: "bzTexto", textContent: "Tu mensaje" }), t, trampa, b, aviso);
-    f.onsubmit = async (e) => {
-      e.preventDefault();
+    alEnviar(f, async () => {
       b.disabled = true; aviso.textContent = "Enviando...";
       try {
         const r = await llamar("enviar", { quien: q.value, texto: t.value, web: trampa.value });
@@ -81,7 +90,7 @@
         if (err.caido && !f.querySelector(".bz-nota")) f.append(nota());
       }
       b.disabled = false;
-    };
+    });
     return f;
   }
   function enviado(r, guardado) {
@@ -95,15 +104,14 @@
     const i = el("input", { id: "bzCodigo", maxLength: 20, autocomplete: "off", required: true });
     const aviso = el("p", { className: "bz-aviso" }); aviso.setAttribute("role", "status");
     const f = el("form", { className: "bz-corto" }, el("label", { htmlFor: "bzCodigo", textContent: "¿Tienes un código de otro equipo?" }), el("div", { className: "bz-fila" }, i, el("button", { className: "bz-copia", textContent: "Ver" })), aviso);
-    f.onsubmit = async (e) => {
-      e.preventDefault();
+    alEnviar(f, async () => {
       try {
         const r = await llamar("ver", { codigos: [i.value] });
         if (!r.hilos.length) { aviso.textContent = "No encuentro ese código."; return; }
         guardar("rayko-codigos", [...new Set([r.hilos[0].codigo, ...misCodigos()])].slice(0, 20));
         await mios(r.hilos);
       } catch (err) { aviso.textContent = err.message; }
-    };
+    });
     return f;
   }
   async function mios(extra) {
@@ -116,20 +124,24 @@
       const i = el("textarea", { rows: 2, maxLength: 1000, required: true, ariaLabel: "Escribe algo más", placeholder: "Escribe algo más" });
       const aviso = el("p", { className: "bz-aviso" });
       const f = el("form", {}, i, el("button", { className: "bz-copia", textContent: "Enviar" }), aviso);
-      f.onsubmit = async (e) => {
-        e.preventDefault();
+      alEnviar(f, async () => {
         const b = f.querySelector("button"); b.disabled = true;
         try { await llamar("seguir", { codigos: [h.codigo], texto: i.value }); await mios(); } catch (err) { aviso.textContent = err.message; b.disabled = false; }
-      };
+      });
       return el("section", { className: "bz-caja" }, burbujas(h.textos, false), ...(h.textos.some((t) => t.mio) ? [] : [el("p", { className: "bz-suave", textContent: "Rayko todavía no responde." })]), f);
     }) : [el("p", { textContent: "Aquí verás tus mensajes y mis respuestas." })]), conCodigo());
   }
   function pestanas(cual) {
     const b = ["Escribir", "Mis mensajes"].map((t, i) => { const x = el("button", { type: "button", textContent: t }); x.setAttribute("aria-pressed", i === cual); return x; });
-    b[0].onclick = escribir; b[1].onclick = () => mios();
+    b[0].onclick = () => escribir(); b[1].onclick = () => mios();
     return el("div", { className: "bz-pest" }, ...b);
   }
-  function escribir() { cli.h.textContent = "Deja tu mensaje"; cli.cuerpo.replaceChildren(pestanas(0), formulario()); }
+  function escribir(texto = "") {
+    cli.h.textContent = "Deja tu mensaje";
+    cli.cuerpo.replaceChildren(pestanas(0), formulario());
+    if (texto) cli.cuerpo.querySelector("#bzTexto").value = texto;
+  }
+  window.abrirBuzon = (texto) => { cli.d.showModal(); escribir(texto); };
 
   const cuantas = (hs) => hs.reduce((n, h) => n + h.textos.filter((t) => t.mio).length, 0);
   function marcar(n) {
@@ -156,11 +168,11 @@
     const aviso = el("p", { className: "bz-aviso", textContent: dice }); aviso.setAttribute("role", "status");
     const b = el("button", { className: "bz-boton", textContent: "Entrar" });
     const f = el("form", {}, el("p", { className: "bz-suave", textContent: "Solo para Rayko." }), el("label", { htmlFor: "bzClave", textContent: "Tu clave" }), i, b, aviso);
-    f.onsubmit = async (e) => {
-      e.preventDefault(); b.disabled = true;
+    alEnviar(f, async () => {
+      b.disabled = true;
       try { pase = (await llamar("entrar", { clave: i.value })).pase; guardar("rayko-pase", pase); await lista(); }
       catch (err) { aviso.textContent = err.message; b.disabled = false; }
-    };
+    });
     due.cuerpo.replaceChildren(f);
     i.focus();
   }
@@ -182,7 +194,7 @@
       const t = el("textarea", { rows: 2, maxLength: 1000, required: true, placeholder: "Tu respuesta", ariaLabel: `Responder a ${h.nombre || h.xat}` });
       const aviso = el("p", { className: "bz-aviso" });
       const f = el("form", {}, t, el("button", { className: "bz-boton", textContent: "Responder" }), aviso);
-      f.onsubmit = async (e) => { e.preventDefault(); const b = f.querySelector("button"); b.disabled = true; const r = await hacer("responder", { id: h.id, texto: t.value }); if (r !== true) { aviso.textContent = r; b.disabled = false; } };
+      alEnviar(f, async () => { const b = f.querySelector("button"); b.disabled = true; const r = await hacer("responder", { id: h.id, texto: t.value }); if (r !== true) { aviso.textContent = r; b.disabled = false; } });
       const borrar = el("button", { type: "button", className: "bz-copia", textContent: "Borrar" });
       borrar.onclick = async () => { if (borrar.dataset.si) { const r = await hacer("borrar", { id: h.id }); if (r !== true) aviso.textContent = r; } else { borrar.dataset.si = 1; borrar.textContent = "¿Borrar? Toca otra vez"; } };
       const ult = h.textos[h.textos.length - 1];

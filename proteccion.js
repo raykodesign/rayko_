@@ -1,6 +1,19 @@
 /* Frena la copia: clic derecho, arrastrar imágenes, F12, ver código y guardar.
    Es un freno para visitantes, no un candado: lo que se ve en un navegador
    siempre se puede copiar de alguna forma. */
+/* Copia un texto. Dentro de xat.me el navegador no deja usar el portapapeles
+   nuevo, así que se usa el método de siempre. */
+async function copiarTexto(texto) {
+  try { await navigator.clipboard.writeText(texto); return true; } catch {}
+  const t = Object.assign(document.createElement("textarea"), { value: texto, readOnly: true });
+  t.style.cssText = "position:fixed;left:0;top:0;opacity:0";
+  ([...document.querySelectorAll("dialog[open]")].pop() || document.body).append(t);
+  t.select();
+  let bien = false;
+  try { bien = document.execCommand("copy"); } catch {}
+  t.remove();
+  return bien;
+}
 (() => {
   const campo = (e) => e.target.closest?.("textarea, input");
   const no = (e) => { e.preventDefault(); e.stopPropagation(); };
