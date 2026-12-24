@@ -27,7 +27,7 @@ const OPCIONES = [
 ];
 const TODAS = [...CATEGORIAS, ...OPCIONES.slice(1).map((o) => o.c)];
 const enMenu = (c) => (CATEGORIAS.includes(c) ? c : RADIO);
-const enFila = () => Boolean(cat.planes) && innerWidth >= 1000; // en PC los 4 planes se ven juntos
+const enFila = () => Boolean(cat.planes) && innerWidth >= 1340; // en PC los 4 planes se ven juntos
 
 let cat = CATEGORIAS[0];
 let actual = 0;
@@ -222,6 +222,42 @@ $("opciones").append(...OPCIONES.map((o) => {
   b.addEventListener("click", () => abrirCategoria(o.c));
   return b;
 }));
+
+/* ---------- El menú se jala con el mouse o con la rueda ---------- */
+{
+  const m = $("menu");
+  let desde = null; // dónde se agarró
+  let jalo = false;
+  const bordes = () => {
+    m.classList.toggle("izq", m.scrollLeft > 2);
+    m.classList.toggle("der", m.scrollLeft < m.scrollWidth - m.clientWidth - 2);
+  };
+  m.addEventListener("scroll", bordes, { passive: true });
+  new ResizeObserver(bordes).observe(m);
+  document.fonts?.ready.then(bordes);
+  m.addEventListener("pointerdown", (e) => {
+    jalo = false;
+    if (e.pointerType === "mouse" && !e.button && m.scrollWidth > m.clientWidth) desde = { x: e.clientX, s: m.scrollLeft };
+  });
+  addEventListener("pointermove", (e) => {
+    if (!desde) return;
+    if (!e.buttons) return soltar();
+    const dx = e.clientX - desde.x;
+    if (!jalo && Math.abs(dx) < 5) return;
+    jalo = true;
+    document.documentElement.classList.add("jalando");
+    m.scrollTo({ left: desde.s - dx, behavior: "instant" });
+  });
+  const soltar = () => { if (desde) { desde = null; document.documentElement.classList.remove("jalando"); setTimeout(() => { jalo = false; }, 50); } };
+  addEventListener("pointerup", soltar);
+  addEventListener("pointercancel", soltar);
+  m.addEventListener("click", (e) => { if (jalo) { e.stopPropagation(); e.preventDefault(); } }, true); // jalar no elige
+  m.addEventListener("wheel", (e) => {
+    if (m.scrollWidth <= m.clientWidth) return;
+    e.preventDefault();
+    m.scrollLeft += Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+  }, { passive: false });
+}
 
 /* ---------- Mover: botones, teclado, rueda y arrastre ---------- */
 $("anterior").addEventListener("click", () => ir(actual - 1));

@@ -1,8 +1,8 @@
 /* La página siempre se mueve */
 const quieto = false;
 
-/* Dentro de xat.me el menú de xat tapa la parte de arriba: se deja espacio */
-if (window.self !== window.top) document.documentElement.classList.add("en-xat");
+/* 70 px libres arriba, porque el menú de xat.me tapa esa parte */
+document.documentElement.classList.add("en-xat");
 
 /* Entrada: tus diseños flotan en el espacio, la cámara retrocede y todo se junta
    en una esfera que gira mientras carga. Al terminar se pone borrosa y se
