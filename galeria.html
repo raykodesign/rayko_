@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rayko Design</title>
+<meta name="description" content="Xatspaces, pcbacks, fondos de sala, reproductores y radio para xat.">
+<meta property="og:title" content="Rayko Design">
+<meta property="og:description" content="Xatspaces, pcbacks, fondos de sala, reproductores y radio para xat.">
+<meta name="theme-color" content="#0d0a09">
+<link rel="icon" href="img/perfil.webp">
+<link rel="preload" as="image" href="img/sala.webp">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="galeria.css">
+<link rel="stylesheet" href="carga.css">
+<link rel="stylesheet" href="mensajes.css">
+<link rel="stylesheet" href="cursor.css">
+</head>
+<body>
+<script src="datos.js"></script>
+<script src="carga.js"></script>
+<svg hidden>
+  <symbol id="i-rejilla" viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="4"/></symbol>
+  <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="i-der" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="i-corazon" viewBox="0 0 24 24"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.500 9C20.500 15 12 20 12 20z"/></symbol>
+  <symbol id="i-ojo" viewBox="0 0 24 24"><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-enviar" viewBox="0 0 24 24"><path d="M12 15V3.500M8 7l4-3.500L16 7M7 11H5v9.500h14V11h-2"/></symbol>
+  <symbol id="i-ampliar" viewBox="0 0 24 24"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.500v13l10.500-6.500z" fill="currentColor"/></symbol>
+  <symbol id="i-pausa" viewBox="0 0 24 24"><path d="M8.500 6v12M15.500 6v12" stroke-width="4"/></symbol>
+  <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+</svg>
+
+<div class="sala" aria-hidden="true"><div class="sala-foto"></div><div class="sala-luz" id="luz"></div></div>
+
+<h1 class="oculto">Rayko Design: diseños para xat</h1>
+
+<header class="barra cristal">
+  <button class="ico" id="verTodo" aria-label="Ver todos los diseños"><svg><use href="#i-rejilla"/></svg></button>
+  <nav class="menu" id="menu" aria-label="Categorías"></nav>
+  <button class="ico" id="compartir" aria-label="Compartir este diseño"><svg><use href="#i-enviar"/></svg></button>
+  <button class="pedir" id="pedirBarra">Pedir</button>
+  <button class="ico" data-candado aria-label="Buzón de Rayko"><svg viewBox="0 0 24 24"><rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/></svg></button>
+</header>
+
+<aside class="lateral cristal" aria-label="Accesos">
+  <button class="ico" id="radioPlay" aria-label="Escuchar la radio"><svg><use href="#i-play" id="radioIcono"/></svg></button>
+  <button class="ico" id="verFavoritos" aria-label="Ver mis favoritos"><svg><use href="#i-corazon"/></svg><span class="cuenta" id="cuenta" hidden></span></button>
+  <button class="ico" data-mensaje aria-label="Deja tu mensaje" title="Deja tu mensaje"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6.500L20 7"/></svg></button>
+  <div class="visitas" data-visitas hidden><svg><use href="#i-ojo"/></svg><b></b></div>
+</aside>
+<div class="radio cristal" id="radioPanel" hidden>
+  <a class="radio-marca" href="https://www.recstreamlive.com" target="_blank" rel="noopener"><img src="img/recstreamlive.png" alt="RecStreamLive" width="377" height="194"></a>
+  <b id="radioNombre"></b><span id="radioEstado" role="status"></span>
+  <input type="range" id="radioVolumen" min="0" max="100" value="50" aria-label="Volumen">
+  <a class="radio-enlace" href="https://www.recstreamlive.com" target="_blank" rel="noopener">www.recstreamlive.com</a>
+</div>
+<audio id="audio" preload="none"></audio>
+
+<main class="escena" id="escena"><div class="aro" id="aro"></div></main>
+
+<footer class="muelle">
+  <nav class="opciones cristal" id="opciones" aria-label="Elige el servicio" hidden></nav>
+  <div class="muelle-caja cristal">
+    <button class="ico" id="anterior" aria-label="Diseño anterior"><svg><use href="#i-izq"/></svg></button>
+    <a href="index.html" aria-label="Volver al inicio" class="avatar-caja"><img class="avatar" src="img/perfil.webp" alt="" width="76" height="76"><i class="punto" data-estado title="Desconectado de xat"></i></a>
+    <div class="muelle-texto"><b>Rayko Design</b><span id="muelleTexto" role="status"></span></div>
+    <button class="ico" id="meGusta" aria-label="Guardar en favoritos" aria-pressed="false"><svg><use href="#i-corazon"/></svg></button>
+    <button class="ico" id="siguiente" aria-label="Diseño siguiente"><svg><use href="#i-der"/></svg></button>
+  </div>
+  <div class="puntos" id="puntos" aria-hidden="true"></div>
+</footer>
+
+<div class="aviso cristal" id="aviso" role="status"></div>
+
+<dialog id="visor" class="cristal" aria-label="Diseño ampliado"><div id="visorMedio" class="visor-medio"></div>
+  <button class="ico cerrar" data-cerrar aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button></dialog>
+
+<dialog id="mosaico" class="cristal" aria-labelledby="mosaicoTitulo"><h2 id="mosaicoTitulo"></h2><div id="mosaicoLista" class="mosaico"></div>
+  <button class="ico cerrar" data-cerrar aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button></dialog>
+
+<dialog id="pedido" class="cristal" aria-labelledby="pedidoTitulo">
+  <h2 id="pedidoTitulo">Haz tu pedido</h2>
+  <p>Copia este mensaje, complétalo y envíamelo por xat a <b id="aQuien"></b>.</p>
+  <a class="estado" data-estado target="_blank" rel="noopener"><i></i><span data-estado-texto>Desconectado de xat</span></a>
+  <label for="mensaje">Tu mensaje</label>
+  <textarea id="mensaje" rows="5"></textarea>
+  <div class="acciones"><button class="pedir" id="copiar">Copiar mensaje</button><a class="ir-xat" id="abrirXat" target="_blank" rel="noopener"></a></div>
+  <p id="pedidoAviso" role="status"></p>
+  <button class="ico cerrar" data-cerrar aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
+</dialog>
+
+<script src="proteccion.js"></script>
+<script src="radio.js"></script>
+<script src="galeria.js"></script>
+<script src="estado.js"></script>
+<script src="visitas.js"></script>
+<script src="mensajes.js"></script>
+</body>
+</html>

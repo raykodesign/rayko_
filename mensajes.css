@@ -1,0 +1,77 @@
+/* Buzón de mensajes y candadito */
+.bz { margin: auto; width: min(480px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; padding: 26px; border: 1px solid rgb(255 255 255 / .2); border-radius: 24px; background: #17120f; color: #fff; font: 400 1rem/1.5 "Onest", system-ui, sans-serif; text-align: left; }
+.bz::backdrop { background: rgb(5 4 5 / .72); }
+.bz * { box-sizing: border-box; }
+.bz h2 { margin: 0 48px 16px 0; font-size: 1.45rem; font-weight: 600; line-height: 1.2; }
+.bz p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.bz label { display: block; margin: 4px 0 6px; font-weight: 500; }
+.bz input, .bz textarea { display: block; width: 100%; margin: 0 0 10px; padding: 12px 14px; border: 1px solid rgb(255 255 255 / .34); border-radius: 14px; background: rgb(0 0 0 / .4); color: #fff; font: inherit; user-select: text; -webkit-user-select: text; resize: vertical; }
+.bz ::placeholder { color: #a9a3a0; opacity: 1; }
+.bz button { min-height: 44px; border: 0; color: #fff; font: inherit; cursor: pointer; }
+.bz button:disabled { opacity: .55; }
+.bz :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.bz-boton { padding: 8px 24px; border-radius: 22px; background: #d81e34; font-weight: 600 !important; }
+.bz-boton:hover { background: #b9152a; }
+.bz-copia { padding: 8px 18px; border-radius: 22px; background: rgb(255 255 255 / .14); }
+.bz-copia:hover { background: rgb(255 255 255 / .24); }
+.bz .bz-x { position: absolute; right: 16px; top: 16px; width: 44px; border-radius: 50%; background: rgb(255 255 255 / .1); font-size: 1.6rem; line-height: 1; }
+.bz-pest { display: flex; gap: 4px; margin-bottom: 18px; padding: 4px; border-radius: 26px; background: rgb(0 0 0 / .4); }
+.bz-pest button { flex: 1; border-radius: 22px; background: none; }
+.bz-pest [aria-pressed="true"] { background: rgb(255 255 255 / .18); }
+.bz .bz-eres { min-height: 1.5em; margin-bottom: 6px; color: #6fe39a; }
+.bz .bz-aviso { margin: 10px 0 0; }
+.bz .bz-aviso:empty { display: none; }
+.bz .bz-trampa { position: absolute; left: -9999px; width: 1px; }
+.bz-nota { margin-top: 16px; padding: 16px; border-radius: 16px; background: rgb(216 30 52 / .2); }
+.bz-codigo { display: block; margin-top: 4px; font-size: 1.25rem; letter-spacing: .08em; user-select: text; -webkit-user-select: text; }
+.bz-fila { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.bz-corto .bz-fila { flex-wrap: nowrap; margin: 0; }
+.bz-corto { margin-top: 18px; }
+.bz-suave { color: #bdb6b3; }
+.bz-caja { margin: 0 0 12px; padding: 14px; border: 1px solid rgb(255 255 255 / .16); border-radius: 18px; }
+.bz-caja.bz-sin { border-color: #f0364c; }
+.bz-caja summary { min-height: 30px; cursor: pointer; }
+.bz-caja summary small { float: right; color: #bdb6b3; }
+.bz-hilo { display: grid; gap: 8px; margin: 8px 0 14px; }
+.bz-globo { justify-self: start; max-width: 88%; padding: 10px 14px; border-radius: 16px 16px 16px 4px; background: rgb(255 255 255 / .1); }
+.bz-globo.mio { justify-self: end; border-radius: 16px 16px 4px 16px; background: #7c1523; }
+.bz-globo p { margin: 0; white-space: pre-wrap; }
+.bz-globo small { color: #d5cfcc; }
+.bz-nuevo { position: relative; }
+.bz-nuevo::after { content: ""; position: absolute; right: 2px; top: 2px; width: 13px; height: 13px; border-radius: 50%; background: #35d06a; border: 2px solid #17120f; }
+
+/* Botones de la portada */
+.deja { display: inline-flex; align-items: center; gap: 10px; align-self: flex-start; min-height: 44px; margin-top: 14px; padding: 0 20px; border: 1.5px solid rgb(255 255 255 / .42); border-radius: 24px; background: none; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
+.deja:hover { background: rgb(255 255 255 / .12); }
+.deja svg, .candado svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.candado { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgb(24 22 26 / .8); color: #fff; cursor: pointer; }
+.candado:hover { background: #d81e34; }
+.candado.suelto { position: fixed; z-index: 6; right: 18px; top: 16px; }
+.bz-caja form + .bz-copia { margin-top: 8px; }
+@media (max-width: 800px), (orientation: portrait) {
+  .deja { grid-column: 1 / -1; grid-row: 5; justify-content: center; align-self: auto; margin: 12px 54px 0 0; }
+  .candado.suelto { position: static; grid-column: 1 / -1; grid-row: 5; justify-self: end; margin-top: 12px; background: rgb(255 255 255 / .14); }
+  .radio-fila { grid-row: 6; }
+}
+
+/* Globito flotante que señala el botón de mensaje */
+.globito { position: fixed; z-index: 400; opacity: 0; transform: translateX(-14px) scale(.9); transform-origin: 0 50%; transition: opacity .45s, transform .6s cubic-bezier(.2, 1.4, .4, 1); pointer-events: none; font: 400 1rem/1.35 "Onest", system-ui, sans-serif; }
+.globito.abajo { transform: translateY(14px) scale(.9); transform-origin: var(--punta) 0; }
+.globito.ver { opacity: 1; transform: none; pointer-events: auto; }
+.globito-caja { position: relative; display: flex; align-items: center; border-radius: 20px; background: #fff; color: #17120f; box-shadow: 0 14px 40px rgb(0 0 0 / .5); animation: globito-lado 1.8s ease-in-out infinite; }
+.abajo .globito-caja { animation-name: globito-sube; }
+.globito-caja::before { content: ""; position: absolute; left: -7px; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
+.abajo .globito-caja::before { left: calc(var(--punta) - 8px); top: -7px; }
+.globito button { position: relative; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.globito-texto { padding: 12px 0 12px 18px; text-align: left; white-space: nowrap; }
+.globito-texto b { display: block; font-weight: 600; }
+.globito-texto span { color: #c4142c; font-weight: 600; }
+.globito-texto span > i { display: inline-flex; gap: 3px; margin-left: 5px; }
+.globito-texto i i { width: 5px; height: 5px; border-radius: 50%; background: currentColor; animation: globito-punto 1.2s ease-in-out infinite; }
+.globito-texto i i:nth-child(2) { animation-delay: .16s; }
+.globito-texto i i:nth-child(3) { animation-delay: .32s; }
+.globito-x { width: 44px; height: 44px; font-size: 1.3rem !important; }
+.globito button:focus-visible { outline: 2px solid #c4142c; outline-offset: -3px; border-radius: 16px; }
+@keyframes globito-lado { 50% { transform: translateX(9px); } }
+@keyframes globito-sube { 50% { transform: translateY(8px); } }
+@keyframes globito-punto { 0%, 60%, 100% { transform: none; opacity: .45; } 30% { transform: translateY(-4px); opacity: 1; } }
