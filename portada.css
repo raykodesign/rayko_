@@ -186,3 +186,26 @@ html:not(.cargada) .perfil > *, html:not(.cargada) .regla { opacity: 0; transfor
   .en-xat .perfil { top: 0; padding-top: 84px; }
   .en-xat .muro { top: var(--techo, 370px); }
 }
+
+/* Foto en círculo, en línea y el chat donde está */
+.foto { border-radius: 50%; }
+.punto-foto { right: 5%; bottom: 5%; }
+.id { flex-wrap: wrap; gap: 4px 12px; }
+.id .estado { margin: 0; gap: 7px; color: var(--suave); }
+.id .estado span { color: inherit; font-weight: 400; }
+.id .estado.en-linea { color: #56e08a; }
+.id .estado i { width: 9px; height: 9px; border-radius: 50%; background: #f0364c; }
+.id .estado.en-linea i { background: #2fd46a; }
+.lugar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lugar a { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 0 14px 0 10px; border: 1.5px solid rgb(255 255 255 / .3); border-radius: 18px; font-size: .92rem; transition: background .3s, border-color .3s; }
+.lugar a:hover { background: rgb(255 255 255 / .12); border-color: #fff; }
+.lugar.aqui a { border-color: #2fd46a; background: rgb(47 212 106 / .14); }
+.lugar svg { width: 18px; height: 18px; fill: none; stroke: #ff5063; stroke-width: 2; stroke-linejoin: round; }
+.lugar.aqui svg { stroke: #56e08a; }
+.lugar b { font-weight: 500; white-space: nowrap; }
+.lugar:not(.aqui) .xatcom { display: none; }
+@media (max-width: 800px), (orientation: portrait) {
+  .id { grid-column: 1; gap: 0 10px; }
+  .lugar { grid-column: 1; grid-row: 4; margin-top: 6px; }
+  .lugar a { font-size: .85rem; padding: 0 10px 0 7px; gap: 4px; }
+}

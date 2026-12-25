@@ -159,6 +159,9 @@
 
   /* ---------- Rayko: candadito ---------- */
   const due = ventana("bzRayko", "Mis mensajes");
+  let vistaR = 0; // 0 = mensajes, 1 = contenido
+  let relojC = 0;
+  due.d.addEventListener("close", () => clearTimeout(relojC));
   let pase = leer("rayko-pase", null);
   const salirDe = () => { pase = null; guardar("rayko-pase", null); entrar(); };
 
@@ -170,7 +173,7 @@
     const f = el("form", {}, el("p", { className: "bz-suave", textContent: "Solo para Rayko." }), el("label", { htmlFor: "bzClave", textContent: "Tu clave" }), i, b, aviso);
     alEnviar(f, async () => {
       b.disabled = true;
-      try { pase = (await llamar("entrar", { clave: i.value })).pase; guardar("rayko-pase", pase); await lista(); }
+      try { pase = (await llamar("entrar", { clave: i.value })).pase; guardar("rayko-pase", pase); await abrirR(); }
       catch (err) { aviso.textContent = err.message; b.disabled = false; }
     });
     due.cuerpo.replaceChildren(f);
@@ -181,16 +184,18 @@
     catch (e) { if (!e.caido && /clave/.test(e.message)) { salirDe(); return true; } return e.message; }
   }
   async function lista() {
-    due.cuerpo.replaceChildren(el("p", { textContent: "Abriendo..." }));
+    vistaR = 0;
+    due.cuerpo.replaceChildren(pestanasR(), el("p", { textContent: "Abriendo..." }));
     const r = await hacer("lista");
-    if (r !== true) due.cuerpo.replaceChildren(el("p", { textContent: r }));
+    if (r !== true) due.cuerpo.replaceChildren(pestanasR(), el("p", { textContent: r }));
   }
   function pintar(hilos) {
+    if (vistaR) return;
     const n = hilos.filter((h) => h.nuevo).length;
     due.h.textContent = n ? `Buzón: ${n} sin leer` : "Buzón de Rayko";
     const act = el("button", { type: "button", className: "bz-copia", textContent: "Actualizar", onclick: lista });
     const sal = el("button", { type: "button", className: "bz-copia", textContent: "Cerrar sesión", onclick: () => { llamar("salir", { pase }).catch(() => {}); salirDe(); } });
-    due.cuerpo.replaceChildren(el("div", { className: "bz-fila" }, act, sal), ...(hilos.length ? hilos.map((h) => {
+    due.cuerpo.replaceChildren(pestanasR(), el("div", { className: "bz-fila" }, act, sal), ...(hilos.length ? hilos.map((h) => {
       const t = el("textarea", { rows: 2, maxLength: 1000, required: true, placeholder: "Tu respuesta", ariaLabel: `Responder a ${h.nombre || h.xat}` });
       const aviso = el("p", { className: "bz-aviso" });
       const f = el("form", {}, t, el("button", { className: "bz-boton", textContent: "Responder" }), aviso);
@@ -207,7 +212,127 @@
       return caja;
     }) : [el("p", { textContent: "Todavía no tienes mensajes." })]));
   }
-  for (const b of document.querySelectorAll("[data-candado]")) b.addEventListener("click", () => { due.d.showModal(); pase ? lista() : entrar(); });
+  const abrirR = () => (vistaR ? contenido() : lista());
+  function pestanasR() {
+    const b = ["Mensajes", "Agregar contenido"].map((t, i) => { const x = el("button", { type: "button", textContent: t }); x.setAttribute("aria-pressed", i === vistaR); return x; });
+    b[0].onclick = lista; b[1].onclick = contenido;
+    return el("div", { className: "bz-pest" }, ...b);
+  }
+
+  /* ---------- Rayko: agregar contenido ---------- */
+  const SECC = [
+    { id: "xatspace", nombre: "Xatspace", ir: "xatspace", precio: 3500, pide: "Enlace directo del diseño", ej: "https://tunombre.github.io/diseno/", ayuda: "Lo abro, lo grabo 12 segundos y lo convierto en video. No sirve el enlace de xat.me.", sube: "video/mp4,video/webm", subeTxt: "O sube tu propio video", clic: true },
+    { id: "pcbackGif", nombre: "Pcback GIF", ir: "pcback-gif", precio: 1000, pide: "Enlace de la imagen animada", ej: "https://xatimg.com/image/....gif", ayuda: "Solo el enlace. Se guarda una copia con movimiento.", sube: "image/gif,image/webp,video/mp4,video/webm", subeTxt: "O sube el archivo" },
+    { id: "pcbackStatic", nombre: "Pcback", ir: "pcback", precio: 600, pide: "Enlace de la imagen", ej: "https://xatimg.com/image/....jpg", ayuda: "Solo el enlace. Se guarda una copia.", sube: "image/*", subeTxt: "O sube la imagen" },
+    { id: "banner", nombre: "Banner", ir: "banners", precio: 600, pide: "Enlace del banner", ej: "https://xatimg.com/image/....gif", ayuda: "Puede ser fijo o con movimiento.", sube: "image/*", subeTxt: "O sube el banner" },
+    { id: "fondos", nombre: "Fondo", ir: "fondos", precio: 1200, pide: "Enlace del fondo", ej: "https://xatimg.com/image/....jpg", pide2: "Enlace del box", ayuda: "Van los dos enlaces: el fondo y el box." },
+    { id: "reproductores", nombre: "Reproductor", ir: "reproductores", precio: 2500, pide: "Enlace de xatradio.com", ej: "https://xatradio.com/player/....html", ayuda: "Tiene que terminar en .html. Saldrá funcionando con su play." },
+  ];
+  const secc = (id) => SECC.find((s) => s.id === id);
+  const ESTADOS = { pendiente: "En espera", trabajando: "Preparando...", listo: "Publicado", error: "No salió" };
+
+  async function pedirC(accion, datos) {
+    try { return await llamar(accion, { pase, ...datos }); }
+    catch (e) { if (!e.caido && /tu clave/.test(e.message)) salirDe(); throw e; }
+  }
+  async function subir(archivo) {
+    const f = new FormData();
+    f.append("pase", pase);
+    f.append("archivo", archivo);
+    let r;
+    try { r = await (await fetch(URL_BUZON.replace("rayko-mensajes.php", "rayko-subir.php"), { method: "POST", body: f })).json(); }
+    catch { throw new Error("El archivo no se pudo subir. Revisa tu internet y prueba otra vez."); }
+    if (!r.ok) throw new Error(r.error);
+    return r.subida;
+  }
+  const campo = (id, texto, props) => { const i = el("input", { id, autocomplete: "off", ...props }); return { i, n: [el("label", { htmlFor: id, textContent: texto }), i] }; };
+
+  function contenido() {
+    vistaR = 1;
+    clearTimeout(relojC);
+    due.h.textContent = "Agregar contenido";
+    const formu = el("div"), tuyos = el("div", { className: "bz-tuyos" }, el("p", { className: "bz-suave", textContent: "Abriendo..." }));
+    due.cuerpo.replaceChildren(pestanasR(), formu, tuyos);
+
+    const pintarLista = (r) => {
+      if (!tuyos.isConnected) return;
+      clearTimeout(relojC);
+      const abiertos = tuyos.querySelector("form, [data-si]");
+      if (!abiertos) tuyos.replaceChildren(el("h3", { textContent: r.contenido.length ? `Lo que agregaste (${r.contenido.length})` : "Lo que agregues saldrá aquí" }), ...r.contenido.map((c) => fila(c, pintarLista)));
+      if (due.d.open && r.contenido.some((c) => /pendiente|trabajando/.test(c.estado))) relojC = setTimeout(refrescar, 4000);
+    };
+    const refrescar = () => { if (tuyos.isConnected && due.d.open) pedirC("catalogo").then(pintarLista).catch((e) => { if (!tuyos.querySelector("h3")) tuyos.replaceChildren(el("p", { textContent: e.message })); else relojC = setTimeout(refrescar, 8000); }); };
+
+    const elegir = (s) => {
+      const chips = el("div", { className: "bz-chips", role: "group", ariaLabel: "Sección" }, ...SECC.map((x) => {
+        const b = el("button", { type: "button", textContent: x.nombre, onclick: () => { elegir(x); formu.querySelector(`.bz-chips button:nth-child(${SECC.indexOf(x) + 1})`).focus(); } });
+        b.setAttribute("aria-pressed", x === s);
+        return b;
+      }));
+      const nombre = campo("bzNombre", "Nombre", { maxLength: 40, required: true, placeholder: "Ejemplo: Shula" });
+      const precio = campo("bzPrecio", "Precio en xats", { inputMode: "numeric", maxLength: 6, pattern: "[0-9]+", required: true, value: s.precio, title: "Solo números" });
+      const enlace = campo("bzEnlace", s.pide, { inputMode: "url", maxLength: 600, required: true, placeholder: s.ej });
+      const box = s.pide2 && campo("bzEnlace2", s.pide2, { inputMode: "url", maxLength: 600, required: true, placeholder: s.ej });
+      const archivo = s.sube && campo("bzArchivo", s.subeTxt, { type: "file", accept: s.sube });
+      const clic = s.clic && el("input", { type: "checkbox", id: "bzClic" });
+      if (archivo) archivo.i.onchange = () => { enlace.i.required = !archivo.i.files.length; };
+      const b = el("button", { className: "bz-boton", textContent: "Agregar a mi página" });
+      const aviso = el("p", { className: "bz-aviso" }); aviso.setAttribute("role", "status");
+      const f = el("form", {}, chips, el("p", { className: "bz-suave", textContent: s.ayuda }),
+        el("div", { className: "bz-dos" }, el("div", {}, ...nombre.n), el("div", {}, ...precio.n)),
+        ...enlace.n, ...(box ? box.n : []),
+        ...(clic ? [el("label", { className: "bz-check", htmlFor: "bzClic" }, clic, "Tiene un botón de entrar al centro: dale clic antes de grabar")] : []),
+        ...(archivo ? archivo.n : []), b, aviso);
+      alEnviar(f, async () => {
+        b.disabled = true;
+        const a = archivo?.i.files[0];
+        try {
+          if (a && a.size > 80 * 1024 * 1024) throw new Error("El archivo pesa más de 80 MB.");
+          aviso.textContent = a ? "Subiendo tu archivo..." : "Agregando...";
+          if (a) await pedirC("catalogo"); // confirma la clave antes de subir
+          const subida = a ? await subir(a) : "";
+          const r = await pedirC("agregar", { seccion: s.id, nombre: nombre.i.value, precio: precio.i.value, enlace: enlace.i.value, enlace2: box?.i.value || "", clic: clic?.checked || false, subida });
+          elegir(s);
+          formu.querySelector(".bz-aviso").textContent = "Listo. Se está preparando; puedes cerrar esta ventana.";
+          pintarLista(r);
+        } catch (e) { aviso.textContent = e.message; b.disabled = false; }
+      });
+      formu.replaceChildren(f);
+    };
+    elegir(SECC[0]);
+    refrescar();
+  }
+
+  function fila(c, pintarLista) {
+    const s = secc(c.seccion) || SECC[0];
+    const aviso = el("p", { className: "bz-aviso", textContent: c.error || "" });
+    const boton = (textContent, onclick) => el("button", { type: "button", className: "bz-copia", textContent, onclick });
+    const hazlo = async (b, accion, datos = {}) => {
+      b.disabled = true;
+      try { const r = await pedirC(accion, { id: c.id, ...datos }); caja.replaceChildren(); pintarLista(r); }
+      catch (e) { aviso.textContent = e.message; b.disabled = false; }
+    };
+    const editar = boton("Editar", () => {
+      const n = campo(`bzN${c.id}`, "Nombre", { maxLength: 40, required: true, value: c.nombre });
+      const p = campo(`bzP${c.id}`, "Precio en xats", { inputMode: "numeric", maxLength: 6, pattern: "[0-9]+", required: true, value: c.precio, title: "Solo números" });
+      const g = el("button", { className: "bz-boton", textContent: "Guardar" });
+      const f = el("form", {}, ...n.n, ...p.n, g);
+      alEnviar(f, () => hazlo(g, "cambiar", { nombre: n.i.value, precio: p.i.value }));
+      botones.replaceWith(f);
+      n.i.focus();
+    });
+    const borrar = boton("Borrar", () => { if (borrar.dataset.si) hazlo(borrar, "quitar"); else { borrar.dataset.si = 1; borrar.textContent = "¿Borrar? Toca otra vez"; setTimeout(() => { delete borrar.dataset.si; borrar.textContent = "Borrar"; }, 5000); } });
+    const quieta = c.estado === "listo" || c.estado === "error";
+    const repetir = boton(c.seccion === "xatspace" && c.enlace ? "Grabar otra vez" : "Probar otra vez", () => hazlo(repetir, "repetir"));
+    const ver = boton("Ver", () => { location.href = `galeria.html?n=${Date.now()}#${s.ir}/1`; });
+    const botones = el("div", { className: "bz-fila" }, ...(c.publicado ? [ver] : []), editar, ...(quieta && (c.estado === "error" || c.enlace) ? [repetir] : []), borrar);
+    const caja = el("section", { className: "bz-caja bz-item" },
+      el("div", { className: "bz-item-cab" }, c.foto ? el("img", { src: c.foto, alt: "", loading: "lazy" }) : el("span", { className: "bz-hueco" }),
+        el("div", {}, el("b", { textContent: c.nombre }), el("span", { textContent: `${s.nombre}, ${c.precio} xats` }), el("small", { className: `bz-est ${c.estado}`, textContent: ESTADOS[c.estado] || "" }))),
+      aviso, botones);
+    return caja;
+  }
+  for (const b of document.querySelectorAll("[data-candado]")) b.addEventListener("click", () => { due.d.showModal(); pase ? abrirR() : entrar(); });
 
   /* ---------- Globito que señala el botón de mensaje ---------- */
   const boton = document.querySelector("[data-mensaje]");

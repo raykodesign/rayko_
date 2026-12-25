@@ -1,6 +1,9 @@
 /* =====================================================
    AQUÍ EDITAS TU XATSPACE. No necesitas tocar otro archivo.
 
+   Lo más fácil es agregar diseños desde el candadito de tu página:
+   salen solos y no tienes que subir nada a GitHub.
+
    Para agregar un diseño, copia una línea y cambia los datos.
    "archivo" puede ser un enlace de xatimg, una imagen de la
    carpeta img/ o un video de la carpeta video/ (su portada va en poster/ con el mismo
@@ -20,6 +23,8 @@ const DATOS = {
     estado: "https://recstreamlive.com/s/estado/rayko.js",
     // Tu sala: a donde lleva el botón del pedido
     sala: "https://xat.com/lasvegas",
+    // Chats donde se puede saber si estás (los que tienen tu bot)
+    lugares: ["lasvegas", "RecStreamLive"],
   },
 
   // Contador de visitas. Déjalo vacío ("") para no mostrarlo.
@@ -27,6 +32,9 @@ const DATOS = {
 
   // Buzón de mensajes. Déjalo vacío ("") y solo saldrá la nota para agregarte.
   mensajes: "https://play.recstreamlive.com/api/rayko-mensajes.php",
+
+  // Lo que agregas desde el candadito. Déjalo vacío ("") para no traerlo.
+  contenido: "https://play.recstreamlive.com/rayko-media/contenido.js",
 
   radio: {
     nombre: "Radio Xat Las Vegas",

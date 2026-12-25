@@ -94,7 +94,7 @@ b { font-weight: 500; }
 .estado i { width: 10px; height: 10px; border-radius: 50%; background: #f0364c; }
 .estado.en-linea i { background: #35d06a; box-shadow: 0 0 12px #35d06a; }
 .muelle { display: grid; justify-items: center; gap: 12px; z-index: 10; }
-.muelle-caja { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 48px; width: min(460px, calc(100vw - 24px)); }
+.muelle-caja { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-radius: 48px; width: min(486px, calc(100vw - 24px)); }
 .avatar { width: 68px; height: 68px; border-radius: 18px; object-fit: cover; box-shadow: 0 0 0 1.5px rgb(255 255 255 / .6); }
 .muelle-texto { flex: 1; min-width: 0; line-height: 1.35; }
 .muelle-texto span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--suave); font-size: .92rem; }
@@ -284,3 +284,23 @@ html { overflow: hidden; }
 .menu.der { mask-image: linear-gradient(270deg, transparent, #000 34px); -webkit-mask-image: linear-gradient(270deg, transparent, #000 34px); }
 .menu.izq.der { mask-image: linear-gradient(90deg, transparent, #000 34px calc(100% - 34px), transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 34px calc(100% - 34px), transparent); }
 .mosaico { align-items: start; }
+
+/* Foto en círculo, en línea y el chat donde está */
+.avatar { border-radius: 50%; }
+.punto { right: 1px; bottom: 1px; }
+.muelle-texto { line-height: 1.3; }
+.muelle-texto .muelle-quien { font-size: .88rem; }
+.muelle-quien .estado { display: inline-flex; align-items: center; gap: 5px; margin-left: 4px; }
+.muelle-quien .estado.en-linea { color: #56e08a; }
+.muelle-quien .estado i { width: 8px; height: 8px; box-shadow: none; }
+.lugar a { display: inline-flex; align-items: center; gap: 4px; max-width: 100%; font-size: .88rem; color: #fff; text-decoration: none; }
+.lugar a:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.lugar svg { flex: none; width: 16px; height: 16px; fill: none; stroke: #ff7080; stroke-width: 2.2; stroke-linejoin: round; }
+.lugar.aqui svg { stroke: #56e08a; }
+.muelle-texto .lugar b { display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 500; }
+.muelle-texto .lugar span { display: inline; color: inherit; font-size: inherit; }
+@media (max-width: 760px) {
+  .avatar { border-radius: 50%; }
+  .muelle-texto .muelle-quien, .lugar a { font-size: .8rem; }
+  .muelle-quien .estado [data-estado-texto], .xatcom { display: none !important; }
+}

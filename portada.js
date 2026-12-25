@@ -6,7 +6,7 @@ const aPoster = (a) => `poster/${a.split("/").pop().replace(/\.\w+$/, ".webp")}`
 const esVideo = (a) => /\.(webm|mp4)$/i.test(a);
 
 /* id = categoría que se abre en la galería */
-const banners = [...DATOS.bannerGif.map((d) => ({ ...d, movil: d.archivo, fija: aPoster(d.archivo) })), ...DATOS.bannerStatic];
+const banners = [...DATOS.bannerGif.map((d) => ({ ...d, movil: d.archivo, fija: d.poster || aPoster(d.archivo) })), ...DATOS.bannerStatic];
 const GRUPOS = [
   { id: "xatspace", nombre: "Xatspace", lista: DATOS.xatspace },
   { id: "pcback-gif", nombre: "Pcback GIF", lista: DATOS.pcbackGif },
@@ -87,7 +87,7 @@ audio.addEventListener("playing", () => sonando(true, `En vivo: ${DATOS.radio.no
 const columnas = Math.ceil(proyectos.length / 2);
 const paso = 360 / columnas;
 const piezas = proyectos.map(({ g, d, i }, k) => {
-  const fija = d.fija || d.fondo || d.imagen || (esVideo(d.archivo) ? aPoster(d.archivo) : d.archivo);
+  const fija = d.fija || d.fondo || d.imagen || d.poster || (esVideo(d.archivo) ? aPoster(d.archivo) : d.archivo);
   const capa = (clase) => {
     const c = crear("div", { className: clase });
     if (g.entera) c.append(crear("img", { className: "relleno", src: fija, alt: "" }));
@@ -95,7 +95,7 @@ const piezas = proyectos.map(({ g, d, i }, k) => {
     return c;
   };
   /* Los proyectos animados usan una versión liviana de la carpeta mini/ */
-  const mini = d.movil || esVideo(d.archivo || "") ? `mini/${d.archivo.split("/").pop().replace(/\.\w+$/, ".webm")}` : null;
+  const mini = d.mini ? d.mini : d.movil || esVideo(d.archivo || "") ? `mini/${d.archivo.split("/").pop().replace(/\.\w+$/, ".webm")}` : null;
   const gris = capa("gris");
   const color = mini ? null : capa("color");
   const vista = crear("div", { className: "vista" }, gris, ...(color ? [color] : []));
@@ -223,7 +223,7 @@ function dibujar() {
   if (!conRaton && !arrastre && Math.abs(meta - angulo) < paso) activar(Math.min(col * 2, piezas.length - 1));
 }
 
-const botones = GRUPOS.filter((g) => g.lista.length > 1).map((g) => {
+const botones = GRUPOS.filter((g) => g.id !== "reproductores").map((g) => {
   const b = crear("button", { textContent: g.nombre });
   b.addEventListener("click", () => irA(Math.ceil(piezas.findIndex((p) => p.g === g) / 2)));
   $("regla").append(b);

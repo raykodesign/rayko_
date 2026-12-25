@@ -6,7 +6,7 @@ const precio = (d) => !d.precio ? [] : [Object.assign(document.createElement("im
 const esVideo = (a) => /\.(webm|mp4)$/i.test(a);
 const crear = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 const icono = (n) => { const t = document.createElement("template"); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`; return t.content.firstChild; };
-const imagen = (d) => d.foto ? d.foto : !d.archivo ? d.fondo : esVideo(d.archivo) ? d.archivo.replace(/^video\//, "poster/").replace(/\.\w+$/, ".webp") : d.archivo;
+const imagen = (d) => d.poster ? d.poster : d.foto ? d.foto : !d.archivo ? d.fondo : esVideo(d.archivo) ? d.archivo.replace(/^video\//, "poster/").replace(/\.\w+$/, ".webp") : d.archivo;
 
 /* forma = ancho / alto de la imagen. ancho = tamaño máximo de la tarjeta. */
 const CATEGORIAS = [

@@ -12,15 +12,15 @@
 <link rel="preload" as="image" href="img/sala.webp">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="galeria.css?v=3">
-<link rel="stylesheet" href="ambiente.css?v=3">
-<link rel="stylesheet" href="carga.css?v=3">
-<link rel="stylesheet" href="mensajes.css?v=3">
-<link rel="stylesheet" href="cursor.css?v=3">
+<link rel="stylesheet" href="galeria.css?v=4">
+<link rel="stylesheet" href="ambiente.css?v=4">
+<link rel="stylesheet" href="carga.css?v=4">
+<link rel="stylesheet" href="mensajes.css?v=4">
+<link rel="stylesheet" href="cursor.css?v=4">
 </head>
 <body>
-<script src="datos.js?v=3"></script>
-<script src="carga.js?v=3"></script>
+<script src="datos.js?v=4"></script>
+<script src="carga.js?v=4"></script>
 <svg hidden>
   <symbol id="i-rejilla" viewBox="0 0 24 24"><path d="M5 5h.01M12 5h.01M19 5h.01M5 12h.01M12 12h.01M19 12h.01M5 19h.01M12 19h.01M19 19h.01" stroke-width="4"/></symbol>
   <symbol id="i-izq" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
@@ -67,7 +67,7 @@
   <div class="muelle-caja cristal">
     <button class="ico" id="anterior" aria-label="Diseño anterior"><svg><use href="#i-izq"/></svg></button>
     <a href="index.html" aria-label="Volver al inicio" class="avatar-caja"><img class="avatar" src="img/perfil.webp" alt="" width="76" height="76"><i class="punto" data-estado title="Desconectado de xat"></i></a>
-    <div class="muelle-texto"><b>Rayko Design</b><span id="muelleTexto" role="status"></span></div>
+    <div class="muelle-texto"><b>Rayko Design</b><span class="muelle-quien">Rayy (106080) <span class="estado" data-estado data-estado-corto><i></i><span data-estado-texto>Desconectado</span></span></span><div class="lugar" data-lugar data-uno></div><span id="muelleTexto" class="oculto" role="status"></span></div>
     <button class="ico" id="meGusta" aria-label="Guardar en favoritos" aria-pressed="false"><svg><use href="#i-corazon"/></svg></button>
     <button class="ico" id="siguiente" aria-label="Diseño siguiente"><svg><use href="#i-der"/></svg></button>
   </div>
@@ -95,12 +95,6 @@
   <button class="ico cerrar" data-cerrar aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
 </dialog>
 
-<script src="proteccion.js?v=3"></script>
-<script src="radio.js?v=3"></script>
-<script src="ambiente.js?v=3"></script>
-<script src="galeria.js?v=3"></script>
-<script src="estado.js?v=3"></script>
-<script src="visitas.js?v=3"></script>
-<script src="mensajes.js?v=3"></script>
+<script src="contenido.js?v=4" data-paginas="proteccion.js radio.js ambiente.js galeria.js estado.js visitas.js mensajes.js"></script>
 </body>
 </html>

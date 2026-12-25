@@ -10,7 +10,7 @@ document.documentElement.classList.add("en-xat");
 const alCargar = [];
 (() => {
   const listo = () => { document.documentElement.classList.add("cargada"); alCargar.forEach((f) => f()); };
-  if (quieto) { addEventListener("DOMContentLoaded", listo); return; }
+  if (quieto) { const ver = () => (window.paginaLista ? listo() : setTimeout(ver, 50)); ver(); return; }
   const galeria = /galeria/.test(location.pathname);
   let vista = false;
   try { vista = Boolean(sessionStorage.getItem("rayko-entrada")); sessionStorage.setItem("rayko-entrada", "1"); } catch {}
@@ -18,7 +18,7 @@ const alCargar = [];
 
   const portada = (a) => /\.(webm|mp4|gif)$/i.test(a) ? `poster/${a.split("/").pop().replace(/\.\w+$/, ".webp")}` : a;
   const grupos = [DATOS.xatspace, DATOS.pcbackGif, DATOS.fondos, DATOS.pcbackStatic, DATOS.bannerGif, DATOS.bannerStatic, DATOS.planes]
-    .map((l) => l.map((d) => portada(d.archivo || d.fondo || d.foto)));
+    .map((l) => l.map((d) => d.poster || portada(d.archivo || d.fondo || d.foto)));
   const fotos = [];
   for (let k = 0; fotos.length < (galeria || innerWidth < 760 ? 24 : 38); k++) {
     const quedan = grupos.filter((g) => g[k]);
@@ -70,7 +70,7 @@ const alCargar = [];
   addEventListener("DOMContentLoaded", () => { documentoListo = true; });
   caja.addEventListener("pointerup", () => { minimo = Math.min(minimo, 0.3); });
   const real = () => {
-    if (!documentoListo) return 0.1;
+    if (!documentoListo || !window.paginaLista) return 0.1;
     const imgs = [...document.images].filter((i) => i.loading !== "lazy");
     return 0.15 + 0.85 * (imgs.length ? imgs.filter((i) => i.complete).length / imgs.length : 1);
   };
@@ -80,7 +80,7 @@ const alCargar = [];
     const dt = Math.min(120, t - previo) / 1000;
     previo = t;
     const pasado = (t - inicio) / 1000;
-    const meta = pasado > 9 ? 1 : Math.min(real(), pasado / minimo); // sigue la carga real, sin saltos
+    const meta = pasado > 9 && window.paginaLista ? 1 : Math.min(real(), pasado / minimo); // sigue la carga real, sin saltos
     visto = Math.min(1, visto + Math.max(0, meta - visto) * (1 - Math.exp(-dt * 8)));
     if (visto > 0.985 && meta >= 1) visto = 1;
     if (visto === 1 && !fin) {

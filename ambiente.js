@@ -33,7 +33,7 @@ const ambiente = (() => {
 
   /* ----- Tus diseños en filas que se cruzan ----- */
   function disenos(lista, forma) {
-    const fotos = lista.map((d) => portada(d.archivo || d.fondo || d.imagen)).filter(Boolean);
+    const fotos = lista.map((d) => d.poster || portada(d.archivo || d.fondo || d.imagen)).filter(Boolean);
     const alto = forma > 3 ? 104 : 178;
     const filas = Math.ceil((innerHeight * 1.35) / (alto + 16));
     return nodo("disenos", ...Array.from({ length: filas }, (_, k) => {
