@@ -21,6 +21,8 @@ const DATOS = {
     enlace: "https://xat.me/Rayy",
     // Aviso de "en línea". Déjalo vacío ("") para no mostrarlo.
     estado: "https://recstreamlive.com/s/estado/rayko.js",
+    // En línea, Disponible o Desconectado en todo xat. Vacío ("") para no usarlo.
+    estadoXat: "https://illuxat.com/api/online/",
     // Tu sala: a donde lleva el botón del pedido
     sala: "https://xat.com/lasvegas",
     // Chats donde se puede saber si estás (los que tienen tu bot)

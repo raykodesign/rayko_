@@ -221,7 +221,7 @@
 
   /* ---------- Rayko: agregar contenido ---------- */
   const SECC = [
-    { id: "xatspace", nombre: "Xatspace", ir: "xatspace", precio: 3500, pide: "Enlace directo del diseño", ej: "https://tunombre.github.io/diseno/", ayuda: "Lo abro, lo grabo 12 segundos y lo convierto en video. No sirve el enlace de xat.me.", sube: "video/mp4,video/webm", subeTxt: "O sube tu propio video", clic: true },
+    { id: "xatspace", nombre: "Xatspace", ir: "xatspace", precio: 3500, pide: "Enlace directo del diseño", ej: "https://tunombre.github.io/diseno/", ayuda: "Lo abro, recorro sus secciones y lo convierto en video. No sirve el enlace de xat.me.", sube: "video/mp4,video/webm", subeTxt: "O sube tu propio video", clic: true },
     { id: "pcbackGif", nombre: "Pcback GIF", ir: "pcback-gif", precio: 1000, pide: "Enlace de la imagen animada", ej: "https://xatimg.com/image/....gif", ayuda: "Solo el enlace. Se guarda una copia con movimiento.", sube: "image/gif,image/webp,video/mp4,video/webm", subeTxt: "O sube el archivo" },
     { id: "pcbackStatic", nombre: "Pcback", ir: "pcback", precio: 600, pide: "Enlace de la imagen", ej: "https://xatimg.com/image/....jpg", ayuda: "Solo el enlace. Se guarda una copia.", sube: "image/*", subeTxt: "O sube la imagen" },
     { id: "banner", nombre: "Banner", ir: "banners", precio: 600, pide: "Enlace del banner", ej: "https://xatimg.com/image/....gif", ayuda: "Puede ser fijo o con movimiento.", sube: "image/*", subeTxt: "O sube el banner" },
@@ -328,11 +328,14 @@
     const botones = el("div", { className: "bz-fila" }, ...(c.publicado ? [ver] : []), editar, ...(quieta && (c.estado === "error" || c.enlace) ? [repetir] : []), borrar);
     const caja = el("section", { className: "bz-caja bz-item" },
       el("div", { className: "bz-item-cab" }, c.foto ? el("img", { src: c.foto, alt: "", loading: "lazy" }) : el("span", { className: "bz-hueco" }),
-        el("div", {}, el("b", { textContent: c.nombre }), el("span", { textContent: `${s.nombre}, ${c.precio} xats` }), el("small", { className: `bz-est ${c.estado}`, textContent: ESTADOS[c.estado] || "" }))),
+        el("div", {}, el("b", { textContent: c.nombre }), el("span", { textContent: `${s.nombre}, ${c.precio} xats` }), el("small", { className: `bz-est ${c.estado}`, textContent: c.estado === "trabajando" && c.seccion === "xatspace" && c.enlace ? "Grabando, tarda unos 5 minutos..." : ESTADOS[c.estado] || "" }))),
       aviso, botones);
     return caja;
   }
   for (const b of document.querySelectorAll("[data-candado]")) b.addEventListener("click", () => { due.d.showModal(); pase ? abrirR() : entrar(); });
+
+  // Desde el panel xatspace.recstreamlive.com, "Editar" abre directo Agregar contenido
+  if (location.hash === "#agregar") { vistaR = 1; due.d.showModal(); pase ? abrirR() : entrar(); }
 
   /* ---------- Globito que señala el botón de mensaje ---------- */
   const boton = document.querySelector("[data-mensaje]");

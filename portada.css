@@ -209,3 +209,12 @@ html:not(.cargada) .perfil > *, html:not(.cargada) .regla { opacity: 0; transfor
   .lugar { grid-column: 1; grid-row: 4; margin-top: 6px; }
   .lugar a { font-size: .85rem; padding: 0 10px 0 7px; gap: 4px; }
 }
+
+/* Aro de color que gira en la foto y estado de tres colores */
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes aro { to { --giro: 360deg; } }
+.retrato { isolation: isolate; }
+.retrato::before { content: ""; position: absolute; inset: -5px; z-index: -1; border-radius: 50%; background: conic-gradient(from var(--giro), #ff2d46, #fff, #8d1024, #ff8a98, #ff2d46); animation: aro 5s linear infinite; }
+.foto { display: block; box-shadow: 0 0 0 2px #0a0a0c, 0 0 44px rgb(255 60 80 / .5); }
+.punto-foto.disponible, .id .estado.disponible i { background: #ffb02e; }
+.id .estado.disponible { color: #ffc563; }

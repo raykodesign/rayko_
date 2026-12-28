@@ -135,6 +135,8 @@ function animar() {
   const v = crear("video", { src: d.archivo, muted: true, loop: true, playsInline: true });
   v.style.opacity = 0;
   v.addEventListener("playing", () => { v.style.opacity = 1; });
+  // si este equipo no puede con el video grande, usa el liviano
+  v.addEventListener("error", () => { v.style.opacity = 0; if (d.mini && !v.src.endsWith(d.mini)) { v.src = d.mini; v.play().catch(() => {}); } });
   tarjetas[actual].querySelector(".medio > img").after(v);
   v.play().catch(() => {});
 }

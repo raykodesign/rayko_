@@ -304,3 +304,14 @@ html { overflow: hidden; }
   .muelle-texto .muelle-quien, .lugar a { font-size: .8rem; }
   .muelle-quien .estado [data-estado-texto], .xatcom { display: none !important; }
 }
+
+/* Aro de color que gira en la foto y estado de tres colores */
+@property --giro { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes aro { to { --giro: 360deg; } }
+.avatar-caja { isolation: isolate; }
+.avatar-caja::before { content: ""; position: absolute; inset: -4px; z-index: -1; border-radius: 50%; background: conic-gradient(from var(--giro), #ff2d46, #fff, #8d1024, #ff8a98, #ff2d46); animation: aro 5s linear infinite; }
+.avatar { display: block; box-shadow: 0 0 0 1.5px #2a2321; }
+.punto.disponible, .estado.disponible i { background: #ffb02e; }
+.punto.en-linea::after { content: ""; position: absolute; inset: -3px; border-radius: 50%; border: 2px solid #35d06a; animation: latido 1.6s ease-out infinite; }
+@keyframes latido { to { transform: scale(1.9); opacity: 0; } }
+.muelle-quien .estado.disponible { color: #ffc563; }

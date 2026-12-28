@@ -10,17 +10,18 @@ document.documentElement.classList.add("en-xat");
 const alCargar = [];
 (() => {
   const listo = () => { document.documentElement.classList.add("cargada"); alCargar.forEach((f) => f()); };
-  if (quieto) { const ver = () => (window.paginaLista ? listo() : setTimeout(ver, 50)); ver(); return; }
   const galeria = /galeria/.test(location.pathname);
+  // La galería abre directo, sin pantalla de carga
+  if (quieto || galeria) { const ver = () => (window.paginaLista ? listo() : setTimeout(ver, 50)); ver(); return; }
   let vista = false;
   try { vista = Boolean(sessionStorage.getItem("rayko-entrada")); sessionStorage.setItem("rayko-entrada", "1"); } catch {}
-  let minimo = galeria ? 1.8 : vista ? 2.2 : 4;
+  let minimo = vista ? 2.2 : 4;
 
   const portada = (a) => /\.(webm|mp4|gif)$/i.test(a) ? `poster/${a.split("/").pop().replace(/\.\w+$/, ".webp")}` : a;
   const grupos = [DATOS.xatspace, DATOS.pcbackGif, DATOS.fondos, DATOS.pcbackStatic, DATOS.bannerGif, DATOS.bannerStatic, DATOS.planes]
     .map((l) => l.map((d) => d.poster || portada(d.archivo || d.fondo || d.foto)));
   const fotos = [];
-  for (let k = 0; fotos.length < (galeria || innerWidth < 760 ? 24 : 38); k++) {
+  for (let k = 0; fotos.length < (innerWidth < 760 ? 24 : 38); k++) {
     const quedan = grupos.filter((g) => g[k]);
     if (!quedan.length) break;
     fotos.push(...quedan.map((g) => g[k])); // uno de cada tipo, por turnos
