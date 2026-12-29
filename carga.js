@@ -5,17 +5,18 @@ const quieto = false;
 document.documentElement.classList.add("en-xat");
 
 /* Entrada: tus diseños flotan en el espacio, la cámara retrocede y todo se junta
-   en una esfera que gira mientras carga. Al terminar se pone borrosa y se
-   desvanece sobre la página. Un clic la acelera. */
+   en una esfera que gira. Al terminar se pone borrosa y se desvanece sobre la
+   página. Sale solo la primera vez; un clic la acelera. */
 const alCargar = [];
 (() => {
   const listo = () => { document.documentElement.classList.add("cargada"); alCargar.forEach((f) => f()); };
   const galeria = /galeria/.test(location.pathname);
-  // La galería abre directo, sin pantalla de carga
-  if (quieto || galeria) { const ver = () => (window.paginaLista ? listo() : setTimeout(ver, 50)); ver(); return; }
-  let vista = false;
-  try { vista = Boolean(sessionStorage.getItem("rayko-entrada")); sessionStorage.setItem("rayko-entrada", "1"); } catch {}
-  let minimo = vista ? 2.2 : 4;
+  let vista = location.hash === "#sigue"; // viene de la galería
+  if (vista) try { history.replaceState(null, "", location.pathname + location.search); } catch {}
+  try { vista = vista || Boolean(sessionStorage.getItem("rayko-entrada")); sessionStorage.setItem("rayko-entrada", "1"); } catch {}
+  // La galería, y la portada cuando ya se vio la entrada, abren directo
+  if (quieto || galeria || vista) { const ver = () => (window.paginaLista ? listo() : setTimeout(ver, 10)); ver(); return; }
+  let minimo = 2.8;
 
   const portada = (a) => /\.(webm|mp4|gif)$/i.test(a) ? `poster/${a.split("/").pop().replace(/\.\w+$/, ".webp")}` : a;
   const grupos = [DATOS.xatspace, DATOS.pcbackGif, DATOS.fondos, DATOS.pcbackStatic, DATOS.bannerGif, DATOS.bannerStatic, DATOS.planes]
@@ -30,13 +31,10 @@ const alCargar = [];
 
   const caja = document.createElement("div");
   caja.id = "carga";
-  caja.setAttribute("role", "status");
-  caja.setAttribute("aria-label", "Cargando");
-  caja.innerHTML = `<div class="espacio" aria-hidden="true"></div>
-    <p aria-hidden="true"><span class="carga-texto">${[..."Cargando..."].map((l, i) => `<i style="--i:${i}">${l}</i>`).join("")}</span><b>0%</b></p>`;
+  caja.setAttribute("aria-hidden", "true");
+  caja.innerHTML = `<div class="espacio"></div>`;
   document.body.prepend(caja);
   const espacio = caja.querySelector(".espacio");
-  const numero = caja.querySelector("b");
 
   let semilla = 7;
   const azar = () => { semilla = (semilla * 16807) % 2147483647; return semilla / 2147483647; };
@@ -81,7 +79,7 @@ const alCargar = [];
     const dt = Math.min(120, t - previo) / 1000;
     previo = t;
     const pasado = (t - inicio) / 1000;
-    const meta = pasado > 9 && window.paginaLista ? 1 : Math.min(real(), pasado / minimo); // sigue la carga real, sin saltos
+    const meta = pasado > 3.2 && window.paginaLista ? 1 : Math.min(real(), pasado / minimo); // sigue la carga real, sin saltos
     visto = Math.min(1, visto + Math.max(0, meta - visto) * (1 - Math.exp(-dt * 8)));
     if (visto > 0.985 && meta >= 1) visto = 1;
     if (visto === 1 && !fin) {
@@ -111,7 +109,6 @@ const alCargar = [];
       const capa = 5000 - Math.round(z);
       if (c.capa !== capa) { c.capa = capa; c.e.style.zIndex = capa; }
     }
-    numero.textContent = `${Math.round(visto * 100)}%`;
     requestAnimationFrame(cuadro);
   };
   requestAnimationFrame(cuadro);

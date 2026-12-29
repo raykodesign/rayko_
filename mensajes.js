@@ -324,17 +324,18 @@
     const borrar = boton("Borrar", () => { if (borrar.dataset.si) hazlo(borrar, "quitar"); else { borrar.dataset.si = 1; borrar.textContent = "¿Borrar? Toca otra vez"; setTimeout(() => { delete borrar.dataset.si; borrar.textContent = "Borrar"; }, 5000); } });
     const quieta = c.estado === "listo" || c.estado === "error";
     const repetir = boton(c.seccion === "xatspace" && c.enlace ? "Grabar otra vez" : "Probar otra vez", () => hazlo(repetir, "repetir"));
+    const tapar = boton(c.oculto ? "Mostrar" : "Ocultar", () => hazlo(tapar, c.oculto ? "mostrar" : "ocultar"));
     const ver = boton("Ver", () => { location.href = `galeria.html?n=${Date.now()}#${s.ir}/1`; });
-    const botones = el("div", { className: "bz-fila" }, ...(c.publicado ? [ver] : []), editar, ...(quieta && (c.estado === "error" || c.enlace) ? [repetir] : []), borrar);
+    const botones = el("div", { className: "bz-fila" }, ...(c.publicado && !c.oculto ? [ver] : []), editar, tapar, ...(quieta && (c.estado === "error" || c.enlace) ? [repetir] : []), borrar);
     const caja = el("section", { className: "bz-caja bz-item" },
       el("div", { className: "bz-item-cab" }, c.foto ? el("img", { src: c.foto, alt: "", loading: "lazy" }) : el("span", { className: "bz-hueco" }),
-        el("div", {}, el("b", { textContent: c.nombre }), el("span", { textContent: `${s.nombre}, ${c.precio} xats` }), el("small", { className: `bz-est ${c.estado}`, textContent: c.estado === "trabajando" && c.seccion === "xatspace" && c.enlace ? "Grabando, tarda unos 5 minutos..." : ESTADOS[c.estado] || "" }))),
+        el("div", {}, el("b", { textContent: c.nombre }), el("span", { textContent: `${s.nombre}, ${c.precio} xats` }), el("small", { className: `bz-est ${c.oculto && c.estado === "listo" ? "pendiente" : c.estado}`, textContent: c.estado === "trabajando" && c.seccion === "xatspace" && c.enlace ? "Grabando, tarda unos 5 minutos..." : c.oculto && c.estado !== "error" ? "Oculto, solo tú lo ves aquí" : ESTADOS[c.estado] || "" }))),
       aviso, botones);
     return caja;
   }
   for (const b of document.querySelectorAll("[data-candado]")) b.addEventListener("click", () => { due.d.showModal(); pase ? abrirR() : entrar(); });
 
-  // Desde el panel xatspace.recstreamlive.com, "Editar" abre directo Agregar contenido
+  // Desde el panel xp.recstreamlive.com, "Editar" abre directo Agregar contenido
   if (location.hash === "#agregar") { vistaR = 1; due.d.showModal(); pase ? abrirR() : entrar(); }
 
   /* ---------- Globito que señala el botón de mensaje ---------- */

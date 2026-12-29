@@ -4,6 +4,22 @@ const conRaton = matchMedia("(hover: hover)").matches;
 const crear = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 const aPoster = (a) => `poster/${a.split("/").pop().replace(/\.\w+$/, ".webp")}`;
 const esVideo = (a) => /\.(webm|mp4)$/i.test(a);
+/* Copia difuminada ya dibujada: se reduce y se agranda, sin un filtro que la
+   tarjeta gráfica tenga que repetir en cada cuadro. */
+const difusa = (src, clase, ajuste) => {
+  const c = crear("canvas", { className: clase, width: 96, height: 64 });
+  const img = crear("img", { src });
+  img.decode().then(() => {
+    const mini = crear("canvas", { width: 14, height: 9 });
+    const m = mini.getContext("2d");
+    m.filter = ajuste;
+    m.drawImage(img, 0, 0, 14, 9);
+    const x = c.getContext("2d");
+    x.imageSmoothingQuality = "high";
+    x.drawImage(mini, 0, 0, 96, 64);
+  }).catch(() => {});
+  return c;
+};
 
 /* id = categoría que se abre en la galería */
 const banners = [...DATOS.bannerGif.map((d) => ({ ...d, movil: d.archivo, fija: d.poster || aPoster(d.archivo) })), ...DATOS.bannerStatic];
@@ -90,7 +106,7 @@ const piezas = proyectos.map(({ g, d, i }, k) => {
   const fija = d.fija || d.fondo || d.imagen || d.poster || (esVideo(d.archivo) ? aPoster(d.archivo) : d.archivo);
   const capa = (clase) => {
     const c = crear("div", { className: clase });
-    if (g.entera) c.append(crear("img", { className: "relleno", src: fija, alt: "" }));
+    if (g.entera) c.append(difusa(fija, "relleno", "brightness(.55)"));
     c.append(crear("img", { className: g.entera ? "entera" : "", src: fija, alt: "", decoding: "async" }));
     return c;
   };
@@ -134,7 +150,8 @@ function activar(k) {
   piezas[k]?.a.classList.add("activa");
 }
 
-/* Videos del muro: solo andan los que están a la vista. El video se crea la
+/* Videos del muro: andan los 4 más cercanos al centro; los demás esperan
+   detenidos en su cuadro y se turnan con el giro, para que el muro vaya fluido. El video se crea la
    primera vez que su tarjeta aparece y se detiene cuando sale. */
 function mover(p, si) {
   if (p.anda === si) return;
@@ -176,6 +193,7 @@ let movido = false;
 let raton = { x: 0, y: 0 };
 let vista = { x: 0, y: 0 };
 let reloj = 0;
+let turno = 0;                 // cuándo se vuelven a repartir los videos
 const normal = (g) => ((g % 360) + 540) % 360 - 180;
 const colActual = () => Math.round((((-angulo % 360) + 360) % 360) / paso) % columnas;
 const acercar = (de, a, dt, tau) => a + (de - a) * Math.exp(-dt / tau);
@@ -187,11 +205,16 @@ function dibujar() {
   const camara = `rotateZ(-2.5deg) rotateX(${(-5 - vista.y * 2.5).toFixed(3)}deg) rotateY(${(vista.x * 2.5).toFixed(3)}deg) translateZ(${-radio}px)`;
   /* Solo se dibujan las tarjetas de delante. Cada una lleva su propia
      perspectiva y un z-index según lo cerca que está. */
+  if (abierta && reloj > turno) { // el que ya anda tiene ventaja: así no se prenden y apagan a cada rato
+    turno = reloj + 0.4;
+    const lejos = (p) => Math.abs(normal(p.col * paso + angulo)) - (p.anda ? 6 : 0) - (p.a.classList.contains("activa") ? 90 : 0);
+    const cerca = piezas.filter((p) => p.mini && Math.abs(normal(p.col * paso + angulo)) < (vertical.matches ? 34 : 52)).sort((a, b) => lejos(a) - lejos(b)).slice(0, 4);
+    for (const p of piezas) if (p.mini) mover(p, cerca.includes(p));
+  }
   for (const p of piezas) {
     const giro = normal(p.col * paso + angulo);
     const ver = Math.abs(giro) < 66;
     if (ver !== p.ver) { p.ver = ver; p.a.style.visibility = ver ? "" : "hidden"; }
-    if (p.mini && abierta) mover(p, Math.abs(giro) < (vertical.matches ? 34 : 52));
     if (!ver) continue;
     /* Cada cierto rato una tarjeta voltea, muestra el diseño a color y regresa */
     let vuelta = 0;
@@ -302,3 +325,21 @@ addEventListener("resize", () => { grupoActual = null; medir(); });
 medir();
 document.fonts?.ready.then(() => { grupoActual = null; medir(); });
 requestAnimationFrame(cuadro);
+
+/* Mientras miran la portada se deja lista la galería, para que Ingresar abra al instante */
+alCargar.push(() => setTimeout(() => {
+  if (navigator.connection?.saveData) return;
+  const v = new URL(document.querySelector("script[data-paginas]").src).search;
+  for (const [href, as] of [["galeria.html"], [`galeria.css${v}`, "style"], [`ambiente.css${v}`, "style"], [`ambiente.js${v}`, "script"], [`galeria.js${v}`, "script"], ["img/sala.webp", "image"], ["img/xats.svg", "image"]]) {
+    const l = crear("link", { rel: "prefetch", href });
+    if (as) l.as = as;
+    document.head.append(l);
+  }
+  // las letras de la galería
+  const letras = crear("link", { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@700;800&display=swap" });
+  letras.onload = () => ["700 16px Unbounded", "800 16px Unbounded"].forEach((f) => document.fonts.load(f).catch(() => {}));
+  document.head.append(letras);
+  // y el comienzo del primer video (solo en PC, para no gastar datos del celular)
+  const primero = DATOS.xatspace[0]?.archivo;
+  if (conRaton && primero && esVideo(primero)) window.primerVideo = crear("video", { muted: true, preload: "auto", src: primero });
+}, 700));

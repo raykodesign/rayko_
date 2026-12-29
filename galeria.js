@@ -6,7 +6,26 @@ const precio = (d) => !d.precio ? [] : [Object.assign(document.createElement("im
 const esVideo = (a) => /\.(webm|mp4)$/i.test(a);
 const crear = (tag, props = {}, ...hijos) => { const e = Object.assign(document.createElement(tag), props); e.append(...hijos); return e; };
 const icono = (n) => { const t = document.createElement("template"); t.innerHTML = `<svg aria-hidden="true"><use href="#i-${n}"/></svg>`; return t.content.firstChild; };
-const imagen = (d) => d.poster ? d.poster : d.foto ? d.foto : !d.archivo ? d.fondo : esVideo(d.archivo) ? d.archivo.replace(/^video\//, "poster/").replace(/\.\w+$/, ".webp") : d.archivo;
+/* Los banners animados pesan mucho: primero se ve su foto y luego se mueven */
+const pesado = (d) => !d.poster && DATOS.bannerGif.includes(d) && /^img\//.test(d.archivo);
+const imagen = (d) => pesado(d) ? `poster/${d.archivo.split("/").pop().replace(/\.\w+$/, ".webp")}` : d.poster ? d.poster : d.foto ? d.foto : !d.archivo ? d.fondo : esVideo(d.archivo) ? d.archivo.replace(/^video\//, "poster/").replace(/\.\w+$/, ".webp") : d.archivo;
+
+/* Copia difuminada ya dibujada: se reduce y se agranda, sin un filtro que la
+   tarjeta gráfica tenga que repetir en cada cuadro. */
+const difusa = (src, clase, ajuste) => {
+  const c = crear("canvas", { className: clase, width: 96, height: 64 });
+  const img = crear("img", { src });
+  img.decode().then(() => {
+    const mini = crear("canvas", { width: 14, height: 9 });
+    const m = mini.getContext("2d");
+    m.filter = ajuste;
+    m.drawImage(img, 0, 0, 14, 9);
+    const x = c.getContext("2d");
+    x.imageSmoothingQuality = "high";
+    x.drawImage(mini, 0, 0, 96, 64);
+  }).catch(() => {});
+  return c;
+};
 
 /* forma = ancho / alto de la imagen. ancho = tamaño máximo de la tarjeta. */
 const CATEGORIAS = [
@@ -41,8 +60,14 @@ function crearTarjeta(d, i) {
   t.classList.toggle("fina", cat.forma > 3);
   const img = imagen(d);
   if (img) {
-    t.append(crear("img", { className: "halo", src: img, alt: "" }));
-    medio.append(crear("img", { src: img, alt: "", draggable: false }));
+    t.append(difusa(img, "halo", "brightness(.42) saturate(1.3)"));
+    const foto = crear("img", { src: img, alt: "", draggable: false });
+    if (!foto.complete) { // aparece de a pocos, nunca a medio pintar
+      foto.classList.add("falta");
+      const ver = () => foto.classList.remove("falta");
+      foto.decode().then(ver, ver);
+    }
+    medio.append(foto);
     if (d.box) medio.append(crear("img", { className: "box", src: d.box, alt: "" }));
     if (!d.foto) {
     const b = crear("button", { className: "ampliar", ariaLabel: `Ampliar ${d.nombre}` }, icono("ampliar"), "Ampliar");
@@ -128,17 +153,54 @@ function mover(t) {
 function andar() { if (!andando) { andando = true; previo = performance.now(); requestAnimationFrame(mover); } }
 
 /* El video de la tarjeta del centro sigue andando mientras se jala */
-function limpiarVideos() { tarjetas.forEach((t, i) => { if (i !== actual) t.querySelector("video")?.remove(); }); }
-function animar() {
-  const d = pieza();
-  if (!d.archivo || !esVideo(d.archivo) || quieto || tarjetas[actual].querySelector("video")) return;
-  const v = crear("video", { src: d.archivo, muted: true, loop: true, playsInline: true });
+const vecina = (i) => { const n = cat.lista.length; const d = Math.abs(i - actual); return d === 1 || (vuelta() && d === n - 1); };
+function limpiarVideos() {
+  tarjetas.forEach((t, i) => {
+    const v = i !== actual && t.querySelector("video");
+    if (v) vecina(i) ? v.pause() : quitarVideo(v);
+  });
+}
+function quitarVideo(v) { v.pause(); v.remove(); v.removeAttribute("src"); v.load(); } // suelta la memoria
+function ponerVideo(i) {
+  const d = cat.lista[i];
+  if (!d.archivo || !esVideo(d.archivo) || quieto) return null;
+  const t = tarjetas[i];
+  const ya = t.querySelector("video");
+  if (ya) return ya;
+  const v = crear("video", { src: d.archivo, muted: true, loop: true, playsInline: true, preload: "auto" });
   v.style.opacity = 0;
-  v.addEventListener("playing", () => { v.style.opacity = 1; });
+  const ver = () => { v.style.opacity = 1; };
+  v.addEventListener("playing", () => (v.requestVideoFrameCallback ? v.requestVideoFrameCallback(ver) : ver()));
   // si este equipo no puede con el video grande, usa el liviano
-  v.addEventListener("error", () => { v.style.opacity = 0; if (d.mini && !v.src.endsWith(d.mini)) { v.src = d.mini; v.play().catch(() => {}); } });
-  tarjetas[actual].querySelector(".medio > img").after(v);
+  v.addEventListener("error", () => {
+    v.style.opacity = 0;
+    if (!v.isConnected || !d.mini || v.src.endsWith(d.mini)) return;
+    v.src = d.mini;
+    if (t === tarjetas[actual]) v.play().catch(() => {});
+  });
+  t.querySelector(".medio > img").after(v);
+  return v;
+}
+/* Cuando el del centro ya corre, los de los lados se van bajando: al pasar ya están listos */
+const ahorra = Boolean(navigator.connection?.saveData) || innerWidth <= 760;
+function animar() {
+  const v = ponerVideo(actual);
+  if (!v) return;
   v.play().catch(() => {});
+  if (ahorra) return;
+  const lados = () => { if (v === tarjetas[actual].querySelector("video")) tarjetas.forEach((t, i) => { if (vecina(i)) ponerVideo(i); }); };
+  if (v.readyState >= 4) lados(); else v.addEventListener("canplaythrough", lados, { once: true });
+}
+/* Los banners se empiezan a mover cuando ya bajaron completos, del centro hacia los lados */
+async function moverBanners() {
+  const mias = tarjetas, lista = cat.lista, desde = actual;
+  const orden = lista.map((d, i) => i).filter((i) => pesado(lista[i])).sort((a, b) => Math.abs(a - desde) - Math.abs(b - desde));
+  for (const i of orden) {
+    if (mias !== tarjetas) return;
+    const src = lista[i].archivo;
+    try { await crear("img", { src }).decode(); } catch { continue; }
+    mias[i].querySelector(".medio > img").src = src;
+  }
 }
 
 function medir() {
@@ -191,10 +253,24 @@ function ir(i, guardar = true) {
 }
 
 function abrirCategoria(c, i = 0, guardar = true) {
+  const salen = tarjetas.filter((t) => !t.lejos);
+  for (const t of salen) { // conservan su tamaño mientras se desvanecen
+    const e = getComputedStyle(t);
+    for (const k of ["--ancho", "--forma"]) t.style.setProperty(k, e.getPropertyValue(k));
+    t.inert = true;
+    t.style.pointerEvents = "none";
+  }
+  const viejas = tarjetas;
   cat = c;
   actual = i;
   tarjetas = c.lista.map(crearTarjeta);
-  $("aro").replaceChildren(...tarjetas);
+  $("aro").replaceChildren(...salen, ...tarjetas);
+  for (const t of viejas) {
+    const fuera = () => { const v = t.querySelector("video"); if (v) quitarVideo(v); t.remove(); };
+    if (!salen.includes(t)) { fuera(); continue; }
+    t.animate({ opacity: 0, scale: 0.95 }, { duration: 240, easing: "ease-out", fill: "forwards" });
+    setTimeout(fuera, 260);
+  }
   $("puntos").replaceChildren(...c.lista.map(() => crear("i")));
   [...$("menu").children].forEach((b, k) => {
     const on = CATEGORIAS[k] === enMenu(c);
@@ -211,6 +287,10 @@ function abrirCategoria(c, i = 0, guardar = true) {
   alCentro = -1;
   dibujar();
   ir(i, guardar);
+  moverBanners();
+  if (viejas.length) tarjetas.forEach((t, k) => { // entran una tras otra, del centro hacia los lados
+    if (!t.lejos) t.animate({ opacity: [0, 1], scale: [0.92, 1] }, { duration: 480, delay: 60 + 55 * Math.min(3, Math.abs(k - i)), easing: "cubic-bezier(.2, .8, .2, 1)", fill: "backwards" });
+  });
 }
 
 $("menu").append(...CATEGORIAS.map((c) => {
@@ -469,3 +549,14 @@ function desdeEnlace() {
 addEventListener("hashchange", desdeEnlace);
 desdeEnlace();
 document.fonts?.ready.then(() => { medir(); medir(); dibujar(); });
+
+/* Con la página ya abierta, trae en silencio las fotos de las demás secciones */
+const traidas = [];
+alCargar.push(() => setTimeout(async () => {
+  if (navigator.connection?.saveData) return;
+  for (const src of new Set(TODAS.flatMap((c) => c.lista.flatMap((d) => [imagen(d), d.box])).filter(Boolean))) {
+    const img = crear("img", { fetchPriority: "low", src });
+    traidas.push(img);
+    await img.decode().catch(() => {});
+  }
+}, 900));

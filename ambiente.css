@@ -1,5 +1,4 @@
 /* Fondos en movimiento de la galería (ambiente.js) */
-.sala-foto { filter: brightness(.5); }
 .ambiente, .ambiente-capa { position: absolute; inset: 0; overflow: hidden; }
 .ambiente { user-select: none; -webkit-user-select: none; pointer-events: none; }
 .ambiente-capa { opacity: 0; transition: opacity .8s; }

@@ -1,6 +1,7 @@
 /* Trae los diseños que Rayko agregó desde el candadito, los pone primero en
    cada sección y después enciende la página. Si el servidor no responde en
-   3 segundos, la página abre igual con lo que hay en datos.js. */
+   3 segundos, la página abre igual con lo que hay en datos.js.
+   Al pasar de la portada a la galería usa lo que ya trajo, sin esperar. */
 (() => {
   const base = document.currentScript;
   const paginas = base.dataset.paginas.split(" ");
@@ -18,13 +19,19 @@
   const seguir = () => {
     if (empezo) return;
     empezo = true;
-    const nuevo = window.RAYKO_CONTENIDO || {};
+    const nuevo = window.RAYKO_CONTENIDO || guardado || {};
     for (const k of ["xatspace", "pcbackGif", "pcbackStatic", "bannerGif", "bannerStatic", "fondos", "reproductores"]) {
       if (Array.isArray(nuevo[k])) DATOS[k].unshift(...nuevo[k]);
     }
     for (const p of paginas) poner(p + version, () => { if (!--faltan) window.paginaLista = true; });
   };
+  let guardado = null;
   if (!DATOS.contenido) return seguir();
-  setTimeout(seguir, 3000);
-  poner(`${DATOS.contenido}?t=${Math.floor(Date.now() / 20000)}`, seguir, false);
+  const recien = /[?&]n=/.test(location.search); // acaba de agregar un diseño: se pide de nuevo
+  try { if (!recien) guardado = JSON.parse(sessionStorage.getItem("rayko-contenido")); } catch {}
+  if (guardado) seguir(); else setTimeout(seguir, 3000);
+  poner(`${DATOS.contenido}?t=${Math.floor(Date.now() / 20000)}`, () => {
+    try { if (window.RAYKO_CONTENIDO) sessionStorage.setItem("rayko-contenido", JSON.stringify(window.RAYKO_CONTENIDO)); } catch {}
+    seguir();
+  }, false);
 })();
